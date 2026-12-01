@@ -103,6 +103,19 @@
               "order": 3
             },
             "stars": "38.4k"
+          },
+          {
+            "id": "GHSA-whf3-wf84-xjh2",
+            "target": "gravitl/netmaker",
+            "summary": {
+              "en": "Improper authorization in signalPeer. An authenticated host can send signaling messages to hosts in other networks and spoof the sender's identity",
+              "ko": "signalPeer 권한 검증 미흡. 인증된 호스트가 다른 네트워크의 호스트에 시그널링 메시지를 보내고 발신자 신원을 위조할 수 있음"
+            },
+            "severity": "Moderate",
+            "cvss": "CVSS 3.1 4.3",
+            "url": "https://github.com/gravitl/netmaker/security/advisories/GHSA-whf3-wf84-xjh2",
+            "writeup": "",
+            "stars": "11.9k"
           }
         ]
       },
@@ -221,7 +234,7 @@
         ]
       }
     ],
-    "pending": 6,
+    "pending": 7,
     "pending_rewarded": 0,
     "stars_asof": "2026-10-27"
   },
@@ -589,6 +602,126 @@
         ]
       },
       "repo": "GrayOM/mobile_allinone"
+    },
+    {
+      "slug": "cs-finder",
+      "name": "CS Security Finder",
+      "url": "",
+      "links": [],
+      "tags": [
+        "Python",
+        "capstone",
+        "angr",
+        "capa",
+        "Frida",
+        "IDA Pro",
+        "Burp"
+      ],
+      "summary": {
+        "en": "Windows client/server application assessment harness",
+        "ko": "Windows C/S 클라이언트 진단 하네스"
+      },
+      "why": {
+        "en": [
+          "Desktop clients such as trading, ERP and utility programs ship as compiled binaries, so a web scanner cannot see them. This harness brings binary analysis, runtime observation and traffic into one assessment."
+        ],
+        "ko": [
+          "HTS·ERP·데스크톱 유틸리티 같은 클라이언트는 컴파일된 바이너리로 배포돼 웹 스캐너로는 보이지 않는다. 바이너리 분석, 실행 시 관측, 통신 기록을 한 진단으로 묶는다."
+        ]
+      },
+      "features": [
+        {
+          "title": {
+            "en": "Intake",
+            "ko": "인벤토리"
+          },
+          "text": {
+            "en": "Hashes, file type, PE structure, signature, runtime (.NET, VB6, Electron, native) and packer signs for EXE, DLL, MSI and ZIP. Archives are extracted safely and read-only.",
+            "ko": "EXE·DLL·MSI·ZIP의 해시, 파일 유형, PE 구조, 서명, 런타임(.NET, VB6, Electron, 네이티브), 패커 징후를 정리한다. 압축 파일은 안전하게 읽기 전용으로 푼다."
+          }
+        },
+        {
+          "title": {
+            "en": "Function-level analysis",
+            "ko": "함수 단위 분석"
+          },
+          "text": {
+            "en": "Finds function boundaries and calls with capstone and .NET IL, cross-checks with capa, and proves source-to-sink flows with angr.",
+            "ko": "capstone과 .NET IL로 함수 경계와 호출 관계를 찾고, capa로 교차 확인하며, angr로 입력에서 위험 함수까지의 흐름을 증명한다."
+          }
+        },
+        {
+          "title": {
+            "en": "CS-01 to CS-18 checklist",
+            "ko": "CS-01~CS-18 체크리스트"
+          },
+          "text": {
+            "en": "Checks 18 client/server items such as SQL injection, authorization, authentication, update integrity and local storage.",
+            "ko": "SQL 인젝션, 권한 검증, 인증 절차, 업데이트 무결성, 로컬 저장 등 C/S 점검 18개 항목을 판정한다."
+          }
+        },
+        {
+          "title": {
+            "en": "Risk-based depth",
+            "ko": "위험도 기반 심층 분석"
+          },
+          "text": {
+            "en": "Ranks every function by risk. High items all get a deep review, and the ledger keeps discovery coverage and deep-review coverage as separate numbers.",
+            "ko": "모든 함수를 위험도로 분류해 High는 전부 심층 분석하고, 탐색 커버리지와 심층 커버리지를 따로 기록한다."
+          }
+        },
+        {
+          "title": {
+            "en": "Runtime and traffic",
+            "ko": "실행 시 관측·통신"
+          },
+          "text": {
+            "en": "Links Frida observations, Burp history, PCAP and ProcMon records to the static results, inside an approved session.",
+            "ko": "승인된 세션 안에서 Frida 관측, Burp 기록, PCAP, ProcMon 기록을 정적 분석 결과와 연결한다."
+          }
+        },
+        {
+          "title": {
+            "en": "Report and evidence",
+            "ko": "보고서·증적"
+          },
+          "text": {
+            "en": "Builds the Korean report and the per-item evidence folders from the checklist results, not by hand.",
+            "ko": "체크리스트 판정으로 국문 결과서와 항목별 증적 폴더를 만든다. 손으로 쓰지 않는다."
+          }
+        }
+      ],
+      "flow": {
+        "en": [
+          "Register the scope",
+          "Intake",
+          "Risk ranking",
+          "Deep review of High items",
+          "Runtime and traffic evidence",
+          "Checklist results",
+          "Report and evidence"
+        ],
+        "ko": [
+          "스코프 등록",
+          "인벤토리",
+          "위험도 분류",
+          "High 심층 분석",
+          "실행 시·통신 증적",
+          "체크리스트 판정",
+          "보고서·증적"
+        ]
+      },
+      "principles": {
+        "en": [
+          "Attaching to a process, sending server requests and running the target all need an approved session.",
+          "A missing tool or a timeout is recorded as a limit, never as a pass. AI hypotheses stay candidates until a run reproduces them."
+        ],
+        "ko": [
+          "프로세스 attach, 서버 요청, 대상 실행은 모두 승인 세션이 있어야 한다.",
+          "도구 미설치나 타임아웃은 양호가 아니라 제한 사항으로 기록한다. AI 가설은 실행으로 재현되기 전까지 후보로 남는다."
+        ]
+      },
+      "repo": "GrayOM/CS_Security_finder"
     },
     {
       "slug": "agent-guidance",
