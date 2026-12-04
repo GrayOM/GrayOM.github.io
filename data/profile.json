@@ -200,6 +200,26 @@
             "url": "https://github.com/teableio/teable/security/advisories/GHSA-gj7m-w85q-hrj7",
             "writeup": "",
             "stars": "21.9k"
+          },
+          {
+            "id": "CVE-2026-138521",
+            "target": "GamiPress (WordPress plugin)",
+            "summary": {
+              "en": "Stored cross-site scripting from a Subscriber account that runs in an administrator's browser (fixed in 8.2.0)",
+              "ko": "구독자 계정으로 저장한 스크립트가 관리자 브라우저에서 실행되는 저장형 XSS (8.2.0에서 수정)"
+            },
+            "severity": "Medium",
+            "url": "https://www.cve.org/CVERecord?id=CVE-2026-138521",
+            "writeup": "",
+            "refs": [
+              {
+                "label": {
+                  "en": "Plugin",
+                  "ko": "플러그인"
+                },
+                "url": "https://wordpress.org/plugins/gamipress/"
+              }
+            ]
           }
         ]
       },
@@ -234,7 +254,7 @@
         ]
       }
     ],
-    "pending": 7,
+    "pending": 6,
     "pending_rewarded": 0,
     "stars_asof": "2026-10-27"
   },
@@ -1202,7 +1222,7 @@
       }
     ]
   },
-  "updated": "2026-11",
+  "updated": "2026-12",
   "sections": {
     "research": {
       "en": "",
@@ -1336,6 +1356,20 @@
       "url": "https://github.com/supertokens/supertokens-node/security/advisories/GHSA-46hr-c4pm-7mx5",
       "writeup": "",
       "stars": "329"
+    }
+  ],
+  "leaderboard": [
+    {
+      "platform": "Patchstack",
+      "program": {
+        "en": "WordPress bug bounty",
+        "ko": "WordPress 버그바운티"
+      },
+      "month": "2026-11",
+      "rank": 17,
+      "of": 224,
+      "url": "https://patchstack.com/database/leaderboard/november-2026",
+      "profile": "https://patchstack.com/database/researchers/10b306a8-4380-4633-b884-7ef5692206c3"
     }
   ]
 }

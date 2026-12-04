@@ -14,6 +14,12 @@
       credited: "Credited", writeup: "write-up", updated: "Last updated", scroll: "scroll ↓",
       stats: { cve: "CVEs", credited: "Credited findings", bounty: "Bug bounties", pending: "Pending disclosure" },
       bounties: "Bug Bounty",
+      lbRank: "Monthly rank",
+      lbTop: (p) => `Top ${p}%`,
+      lbOf: (n) => `of ${n} researchers`,
+      lbBoard: "Leaderboard",
+      lbProfile: "Profile",
+      lbMonth: (y, m) => new Date(y, m - 1).toLocaleString("en", { month: "short", year: "numeric" }),
       bounty: "Bounty",
       pending: (n, b) => `+ <b>${n}</b> more confirmed by vendors, pending publication${b ? ` (${b} of them rewarded)` : ""}.`,
       back: "← All projects", why: "Why I built it", features: "Features", flow: "How it works", principles: "Principles",
@@ -29,6 +35,12 @@
       credited: "크레딧", writeup: "분석 글", updated: "최종 수정", scroll: "스크롤 ↓",
       stats: { cve: "CVE", credited: "크레딧", bounty: "버그바운티", pending: "공개 대기" },
       bounties: "버그바운티",
+      lbRank: "월간 순위",
+      lbTop: (p) => `상위 ${p}%`,
+      lbOf: (n) => `전체 ${n}명 중`,
+      lbBoard: "리더보드",
+      lbProfile: "프로필",
+      lbMonth: (y, m) => `${y}년 ${m}월`,
       bounty: "바운티",
       pending: (n, b) => `+ 벤더 확인을 마치고 공개를 기다리는 건이 <b>${n}</b>건 더 있다${b ? ` (그중 바운티 ${b}건)` : ""}.`,
       back: "← 프로젝트 목록", why: "만든 이유", features: "주요 기능", flow: "동작 흐름", principles: "원칙",
@@ -213,7 +225,31 @@
               }</div>
               ${badges(f)}
             </div>`;
-    const bountyHtml = (d.bounties || []).length ? `<div class="group reveal">${d.bounties.map(row).join("")}</div>` : "";
+    // Monthly leaderboard rank: newest month large, earlier months as a short list. Each links to the official board.
+    const lb = [...(d.leaderboard || [])].sort((a, b) => b.month.localeCompare(a.month));
+    const month = (e) => ui.lbMonth(...e.month.split("-").map(Number));
+    const lbHtml = lb.length
+      ? (() => {
+          const e = lb[0];
+          const top = Math.max(1, Math.ceil((e.rank / e.of) * 100));
+          const pos = Math.max(2, 100 - ((e.rank - 1) / e.of) * 100);
+          return `<article class="card lb reveal">
+            <div class="term" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="path">~/leaderboard/${esc(e.platform.toLowerCase())}</span></div>
+            <div class="lb-body">
+              <div class="lb-rank"><span class="hash">#</span><span class="n">${esc(e.rank)}</span></div>
+              <div class="lb-meta">
+                <div class="lb-k">${esc(ui.lbRank)} · ${esc(month(e))}</div>
+                <div class="lb-p">${esc(e.platform)} <span class="what">${esc(t(e.program))}</span></div>
+                <div class="lb-of">${esc(ui.lbOf(e.of))} <span class="badge top">${esc(ui.lbTop(top))}</span></div>
+              </div>
+            </div>
+            <div class="lb-bar" role="img" aria-label="${esc(`#${e.rank} / ${e.of}`)}"><span style="width:${pos.toFixed(1)}%"></span></div>
+            <div class="lb-links">${ext(e.url, `${esc(ui.lbBoard)} <span aria-hidden="true">↗</span>`)}${e.profile ? ext(e.profile, `${esc(ui.lbProfile)} <span aria-hidden="true">↗</span>`) : ""}</div>
+            ${lb.length > 1 ? `<ul class="lb-hist">${lb.slice(1).map((h) => `<li>${ext(h.url, `${esc(month(h))} · #${esc(h.rank)}`)}</li>`).join("")}</ul>` : ""}
+          </article>`;
+        })()
+      : "";
+    const bountyHtml = lbHtml + ((d.bounties || []).length ? `<div class="group reveal">${d.bounties.map(row).join("")}</div>` : "");
     const table = `<div class="sub reveal">${esc(ui.all)}${r.stars_asof ? `<span class="asof">${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
       .map(
         (g) => `<div class="group reveal"><h3>${esc(t(g.title))}</h3>${(g.items || [])

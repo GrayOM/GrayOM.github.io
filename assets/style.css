@@ -322,3 +322,28 @@ footer { margin: 120px 0 0; padding: 28px 0 40px; border-top: 1px solid var(--li
 .row .id a, .feat .top a, .dhead .label, .sec .label { text-shadow: 0 0 10px rgba(52, 211, 153, 0.35); }
 a, button, .card { cursor: pointer; }
 .card:not(a) { cursor: default; }
+
+/* monthly leaderboard rank (bounties section) */
+.lb { padding: 0 24px 22px; margin-bottom: 28px; overflow: hidden; position: relative; }
+.lb::after { content: ""; position: absolute; right: -60px; top: -60px; width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.14), transparent 70%); pointer-events: none; }
+.lb-body { display: flex; align-items: center; gap: 28px; padding: 22px 0 18px; }
+.lb-rank { display: flex; align-items: flex-start; font-family: var(--mono); color: var(--accent); line-height: 1; text-shadow: 0 0 28px rgba(52, 211, 153, 0.35); }
+.lb-rank .hash { font-size: 1.6rem; font-weight: 500; margin: 6px 4px 0 0; opacity: 0.7; }
+.lb-rank .n { font-size: 4.2rem; font-weight: 600; letter-spacing: -0.04em; }
+.lb-meta { display: grid; gap: 6px; min-width: 0; }
+.lb-k { font: 500 0.75rem var(--mono); color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
+.lb-p { font-weight: 600; font-size: 1.05rem; }
+.lb-p .what { color: var(--fg-2); font-weight: 400; font-size: 0.93rem; margin-left: 4px; }
+.lb-of { color: var(--fg-2); font-size: 0.93rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge.top { color: var(--accent); border-color: rgba(52, 211, 153, 0.4); background: var(--accent-dim); }
+.lb-bar { position: relative; height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.lb-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: linear-gradient(90deg, rgba(52, 211, 153, 0.25), var(--accent)); }
+.lb-links { display: flex; gap: 18px; margin-top: 16px; font: 500 0.84rem var(--mono); }
+.lb-hist { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 18px; font: 0.8rem var(--mono); }
+@media (max-width: 640px) {
+  .lb { padding: 0 16px 18px; }
+  .lb .term { margin: 0 -16px; }
+  .lb-body { gap: 18px; }
+  .lb-rank .n { font-size: 3.2rem; }
+}
