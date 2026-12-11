@@ -1243,6 +1243,10 @@
     "contact": {
       "en": "",
       "ko": ""
+    },
+    "platforms": {
+      "en": "",
+      "ko": ""
     }
   },
   "copyright": "© 2026 GrayOM · Seoul",
@@ -1356,6 +1360,19 @@
       "url": "https://github.com/supertokens/supertokens-node/security/advisories/GHSA-46hr-c4pm-7mx5",
       "writeup": "",
       "stars": "329"
+    },
+    {
+      "id": "KNVD",
+      "target": "KakaoStyle (카카오스타일)",
+      "summary": {
+        "en": "Rewarded through the KISA KNVD bug bounty (Korea Internet & Security Agency). Details not disclosed.",
+        "ko": "KISA KNVD 버그바운티(한국인터넷진흥원)로 보상 받음. 상세 내용은 비공개"
+      },
+      "severity": "",
+      "cvss": "",
+      "url": "",
+      "writeup": "",
+      "refs": []
     }
   ],
   "leaderboard": [

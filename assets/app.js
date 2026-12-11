@@ -14,6 +14,7 @@
       credited: "Credited", writeup: "write-up", updated: "Last updated", scroll: "scroll ↓",
       stats: { cve: "CVEs", credited: "Credited findings", bounty: "Bug bounties", pending: "Pending disclosure" },
       bounties: "Bug Bounty",
+      platforms: "Platforms",
       lbRank: "Monthly rank",
       lbTop: (p) => `Top ${p}%`,
       lbOf: (n) => `of ${n} researchers`,
@@ -35,6 +36,7 @@
       credited: "크레딧", writeup: "분석 글", updated: "최종 수정", scroll: "스크롤 ↓",
       stats: { cve: "CVE", credited: "크레딧", bounty: "버그바운티", pending: "공개 대기" },
       bounties: "버그바운티",
+      platforms: "플랫폼",
       lbRank: "월간 순위",
       lbTop: (p) => `상위 ${p}%`,
       lbOf: (n) => `전체 ${n}명 중`,
@@ -219,7 +221,7 @@
           .join("")}</div>`
       : "";
     const row = (f) => `<div class="row">
-              <div class="id">${ext(f.url, `${esc(f.id === "Credited" ? ui.credited : f.id)} <span aria-hidden="true">↗</span>`)}</div>
+              <div class="id">${ext(f.url, `${esc(f.id === "Credited" ? ui.credited : f.id)}${f.url ? ' <span aria-hidden="true">↗</span>' : ""}`)}</div>
               <div><span class="repo">${esc(f.target)}</span>${stars(f)} <span class="what">· ${esc(t(f.summary))}</span>${
                 (f.refs || []).map((x) => ` ${ext(x.url, `${esc(t(x.label))} <span aria-hidden="true">↗</span>`)}`).join("")}${f.writeup ? ` ${ext(f.writeup, esc(ui.writeup))}` : ""
               }</div>
@@ -249,7 +251,7 @@
           </article>`;
         })()
       : "";
-    const bountyHtml = lbHtml + ((d.bounties || []).length ? `<div class="group reveal">${d.bounties.map(row).join("")}</div>` : "");
+    const bountyHtml = (d.bounties || []).length ? `<div class="group reveal">${d.bounties.map(row).join("")}</div>` : "";
     const table = `<div class="sub reveal">${esc(ui.all)}${r.stars_asof ? `<span class="asof">${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
       .map(
         (g) => `<div class="group reveal"><h3>${esc(t(g.title))}</h3>${(g.items || [])
@@ -317,6 +319,7 @@
     const secs = [
       ["research", ui.research, featHtml + table, items.length],
       ["bounties", ui.bounties, bountyHtml, (d.bounties || []).length],
+      ["platforms", ui.platforms, lbHtml, lb.length],
       ["projects", ui.projects, projHtml, projects.length],
       ["experience", ui.experience, expHtml, (d.experience || []).length],
       ["credentials", credTitle, credHtml, blocks.length],
