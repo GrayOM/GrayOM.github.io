@@ -281,6 +281,85 @@
   },
   "projects": [
     {
+      "slug": "sefirot",
+      "name": "Sefirot",
+      "url": "",
+      "links": [],
+      "tags": [
+        "Python",
+        "Git"
+      ],
+      "summary": {
+        "ko": "보안 프로젝트들을 위에서 관리하는 상위 프로젝트",
+        "en": "Top-level project that manages my security projects"
+      },
+      "why": {
+        "ko": [
+          "프로젝트가 여러 개로 늘면서 각자 배운 것이 따로 흩어졌다. 그래서 한 단계 위에서 결과를 모으고, 쓸 만한 것을 골라 다시 나눠 주는 프로젝트를 따로 뒀다."
+        ],
+        "en": [
+          "As the projects multiplied, what each one learned stayed scattered. So I added one project above them that gathers the results and hands the useful parts back."
+        ]
+      },
+      "features": [
+        {
+          "title": {
+            "ko": "결과 수집",
+            "en": "Collecting"
+          },
+          "text": {
+            "ko": "각 프로젝트가 낸 결과와 배운 점을 Git 저장소로 받아 온다.",
+            "en": "Pulls each project's results and lessons in through its Git repository."
+          }
+        },
+        {
+          "title": {
+            "ko": "일반화",
+            "en": "Generalizing"
+          },
+          "text": {
+            "ko": "한 대상에서만 통하는 내용은 걸러내고, 어디에나 쓸 수 있는 규칙으로 바꿔 기록한다.",
+            "en": "Drops what only works on one target and records the rest as rules that apply anywhere."
+          }
+        },
+        {
+          "title": {
+            "ko": "다시 전달",
+            "en": "Handing back"
+          },
+          "text": {
+            "ko": "규칙을 필요한 프로젝트에만 보내고, 각 프로젝트가 지시대로 움직이는지 확인한다.",
+            "en": "Sends each rule only to the projects that need it, and checks that they follow the directions."
+          }
+        }
+      ],
+      "flow": {
+        "ko": [
+          "프로젝트별 결과 수집",
+          "일반화",
+          "필요한 프로젝트에 전달",
+          "결과 확인"
+        ],
+        "en": [
+          "Collect results",
+          "Generalize",
+          "Send to the projects that need it",
+          "Check the outcome"
+        ]
+      },
+      "principles": {
+        "ko": [
+          "프로젝트 사이의 연락은 Git 저장소로만 한다.",
+          "각 프로젝트의 안전 기준과 승인 절차는 바꾸지 않는다."
+        ],
+        "en": [
+          "Projects talk to each other only through Git repositories.",
+          "The safety rules and approval steps of each project stay as they are."
+        ]
+      },
+      "repo": "GrayOM/Sefirot"
+    },
+    {
       "slug": "oss-lab",
       "name": "OSS Vulnerability Research Lab",
       "url": "",
@@ -298,11 +377,11 @@
         "ko": "소스코드 취약점 진단 에이전트"
       },
       "why": {
-        "en": [
-          "Most AI source-review tools read a sample of files that look important and report what one function shows. This lab reads the whole tree, checks the classes AI review tends to miss, and passes everything it learned to the final review."
-        ],
         "ko": [
-          "일반적인 AI 소스코드 진단 도구는 중요해 보이는 파일 일부만 읽고, 함수 하나에서 보이는 것만 보고한다. 이 랩은 설계부터 다르다. 프로젝트 전체를 읽고, AI가 놓치기 쉬운 취약점 유형을 따로 진단한 뒤, 앞 단계에서 모은 정보를 모두 넘겨 최종 분석을 한다."
+          "AI 소스코드 진단 도구는 대부분 중요해 보이는 파일 몇 개만 읽고, 함수 하나에서 보이는 것만 보고한다. 이 랩은 프로젝트 전체를 읽고, AI가 놓치기 쉬운 유형은 따로 한 번 더 본 다음, 그때까지 모은 정보를 전부 넘겨 마지막 분석을 한다."
+        ],
+        "en": [
+          "Most AI code review tools read a few files that look important and report what a single function shows. This lab reads the whole project, makes a separate pass for the bug types AI tends to miss, and gives everything it has collected to the final review."
         ]
       },
       "features": [
@@ -312,8 +391,8 @@
             "ko": "파일 전수 읽기"
           },
           "text": {
-            "en": "Reads every source file and records structured facts (entry points, untrusted inputs, dangerous calls, guards). Files outside the \"core\" get read too.",
-            "ko": "모든 소스 파일을 읽고 진입점, 외부 입력, 위험 호출, 검증 로직을 구조화된 사실로 기록한다. 핵심처럼 보이지 않는 파일도 빠지지 않는다."
+            "ko": "모든 소스 파일을 읽고 진입점, 외부 입력, 위험한 호출, 검증 로직을 기록한다. 중요해 보이지 않는 파일도 건너뛰지 않는다.",
+            "en": "Reads every source file and records entry points, untrusted inputs, dangerous calls and checks. Files that don't look important get read too."
           }
         },
         {
@@ -322,8 +401,8 @@
             "ko": "AI 약점 영역 진단"
           },
           "text": {
-            "en": "One stage in the chain looks only for classes that AI review tends to miss, such as two paths that reach the same effect through different authority checks.",
-            "ko": "AI가 약한 취약점 유형을 따로 진단하는 단계가 체인에 들어 있다. 예를 들어 같은 결과에 도달하는 두 경로가 서로 다른 권한 검사를 거치는 경우를 찾는다."
+            "ko": "AI가 약한 유형만 따로 보는 단계다. 같은 결과에 닿는 두 경로가 서로 다른 권한 검사를 거치는 경우가 한 예다.",
+            "en": "One stage looks only at bug types AI is weak at. One example is two paths that reach the same result through different permission checks."
           }
         },
         {
@@ -332,8 +411,8 @@
             "ko": "정보를 모두 받은 분석 (2a)"
           },
           "text": {
-            "en": "The final review gets everything the earlier stages produced. That includes runtime measurements, the full-tree facts, tool results and the weak-spot candidates, and the review gives each item a verdict.",
-            "ko": "최종 분석 단계는 앞 단계의 결과(런타임 측정, 전수 읽기 결과, 도구 결과, 약점 진단 후보)를 모두 받고, 항목마다 판정을 남긴다."
+            "ko": "최종 분석은 앞 단계 결과(런타임 측정, 전체 읽기 결과, 도구 결과, 약점 후보)를 전부 받아서 항목마다 판정을 남긴다.",
+            "en": "The final review receives all earlier output (runtime measurements, the full read, tool results, weak-spot candidates) and gives a verdict on each item."
           }
         },
         {
@@ -342,8 +421,8 @@
             "ko": "독립 분석 (2b)"
           },
           "text": {
-            "en": "A separate pass sees only the target and none of the earlier conclusions. It can catch issues the informed pass ruled out.",
-            "ko": "별도 단계가 앞선 결론 없이 대상만 보고 분석한다. 정보를 받은 분석이 스스로 배제한 부분을 다시 잡아낸다."
+            "ko": "앞선 결론을 보지 않고 대상만 보고 분석하는 별도 단계다. 앞 분석이 걸러낸 부분을 다시 잡아낼 때가 있다.",
+            "en": "A separate pass that sees only the target, none of the earlier conclusions. It sometimes catches what the informed pass dismissed."
           }
         },
         {
@@ -352,8 +431,8 @@
             "ko": "랩 우선"
           },
           "text": {
-            "en": "The lab starts each target in local Docker before reading the source, then measures what each kind of user can reach on each endpoint.",
-            "ko": "소스를 읽기 전에 대상을 로컬 Docker 랩에 띄우고, 사용자 유형별로 각 엔드포인트에 무엇이 허용되는지 측정한다."
+            "ko": "소스를 읽기 전에 대상을 로컬 Docker에 띄우고, 사용자 유형별로 엔드포인트마다 무엇이 허용되는지 직접 확인한다.",
+            "en": "Before reading the source, it starts the target in local Docker and checks what each type of user can do on each endpoint."
           }
         },
         {
@@ -362,8 +441,8 @@
             "ko": "재현 후 보고"
           },
           "text": {
-            "en": "A candidate becomes a finding only after it reproduces in the lab with a negative control. The report cites the exact code path.",
-            "ko": "후보는 랩에서 대조군과 함께 재현돼야 취약점이 되고, 보고서에는 정확한 코드 경로가 들어간다."
+            "ko": "후보는 랩에서 대조군과 함께 재현돼야 취약점으로 인정하고, 보고서에는 정확한 코드 위치를 적는다.",
+            "en": "A candidate counts as a finding only after it reproduces in the lab with a control case. The report gives the exact code location."
           }
         }
       ],
@@ -390,13 +469,13 @@
         ]
       },
       "principles": {
-        "en": [
-          "Every PoC runs only inside local Docker. The lab never scans public targets.",
-          "The lab reports nothing it has not reproduced."
-        ],
         "ko": [
-          "모든 PoC는 로컬 Docker 안에서만 실행하고, 공개된 대상은 스캔하지 않는다.",
-          "재현되지 않은 것은 보고하지 않는다."
+          "PoC는 로컬 Docker 안에서만 실행한다. 공개된 대상은 스캔하지 않는다.",
+          "재현하지 못한 것은 보고하지 않는다."
+        ],
+        "en": [
+          "PoCs run only inside local Docker. Public targets are never scanned.",
+          "Anything not reproduced is not reported."
         ]
       },
       "repo": "GrayOM/OSS_Vulnerability_Research_Lab"
@@ -417,11 +496,11 @@
         "ko": "웹 취약점 진단 에이전트(운영계)"
       },
       "why": {
-        "en": [
-          "Valefor is a research project that runs the whole web assessment flow automatically while keeping the load on the target low."
-        ],
         "ko": [
-          "Valefor는 웹 진단 전체 흐름을 자동으로 수행하는 연구 프로젝트다. 대상에 주는 부하는 낮게 유지한다."
+          "Valefor는 웹 진단의 전체 과정을 자동으로 돌려 보려고 만든 연구 프로젝트다. 대상에 거는 부하는 낮게 유지한다."
+        ],
+        "en": [
+          "Valefor is a research project that tries to automate the whole web assessment process while keeping the load on the target low."
         ]
       },
       "features": [
@@ -431,8 +510,8 @@
             "ko": "저부하 수집"
           },
           "text": {
-            "en": "Crawls HTTP pages, robots.txt, sitemaps, JavaScript and forms, with optional browser collection through Playwright.",
-            "ko": "HTTP 페이지, robots.txt, 사이트맵, JavaScript, 폼을 수집하고, 필요하면 Playwright로 브라우저 수집까지 한다."
+            "ko": "HTTP 페이지, robots.txt, 사이트맵, JavaScript, 폼을 수집한다. 필요하면 Playwright로 브라우저 수집도 한다.",
+            "en": "Collects HTTP pages, robots.txt, sitemaps, JavaScript and forms. Can also collect through a browser with Playwright."
           }
         },
         {
@@ -441,8 +520,8 @@
             "ko": "규칙 먼저, AI는 그다음"
           },
           "text": {
-            "en": "Deterministic YAML rules check every response first. The AI layer then works on what the rules found.",
-            "ko": "모든 응답을 YAML 규칙으로 먼저 점검하고, AI는 규칙이 찾아낸 신호를 바탕으로 가설을 세운다."
+            "ko": "모든 응답을 YAML 규칙으로 먼저 점검하고, AI는 규칙이 찾은 신호를 받아서 가설을 세운다.",
+            "en": "Every response goes through YAML rules first. The AI only builds hypotheses from what the rules found."
           }
         },
         {
@@ -451,8 +530,8 @@
             "ko": "진단 단계 1~5"
           },
           "text": {
-            "en": "Each level sets how far the agent may go, from passive observation to approved validation.",
-            "ko": "단계마다 에이전트가 할 수 있는 범위가 정해져 있다. 관찰만 하는 단계부터 승인된 검증 단계까지 나뉜다."
+            "ko": "단계마다 에이전트가 할 수 있는 범위가 정해져 있다. 관찰만 하는 단계부터 승인받은 검증 단계까지 있다.",
+            "en": "Each level limits what the agent may do, from observation only up to approved validation."
           }
         },
         {
@@ -461,8 +540,8 @@
             "ko": "검증 게이트"
           },
           "text": {
-            "en": "Valefor marks a finding as verified only when it has a reproducible path, a shown impact on a test account or object, and complete evidence.",
-            "ko": "재현 경로, 테스트 계정이나 객체에서 확인한 영향, 완전한 증거가 모두 있어야 검증된 취약점으로 분류한다."
+            "ko": "재현 경로, 테스트 계정이나 객체에서 확인한 영향, 온전한 증거가 모두 있어야 검증된 취약점으로 분류한다.",
+            "en": "A finding is marked verified only with a reproducible path, an impact shown on a test account or object, and complete evidence."
           }
         },
         {
@@ -471,8 +550,8 @@
             "ko": "마스킹된 증거와 보고서"
           },
           "text": {
-            "en": "Valefor masks cookies, tokens and personal data before it stores anything. Reports come out as Markdown, JSON, HTML and PDF.",
-            "ko": "쿠키, 토큰, 개인정보는 저장 전에 마스킹한다. 보고서는 Markdown, JSON, HTML, PDF로 만든다."
+            "ko": "쿠키, 토큰, 개인정보는 저장하기 전에 마스킹한다. 보고서는 Markdown, JSON, HTML, PDF로 나온다.",
+            "en": "Cookies, tokens and personal data are masked before anything is stored. Reports come out as Markdown, JSON, HTML or PDF."
           }
         },
         {
@@ -481,8 +560,8 @@
             "ko": "로컬 대시보드"
           },
           "text": {
-            "en": "You review runs, findings and evidence in a web dashboard that only listens on the local machine.",
-            "ko": "실행 기록, 발견 항목, 증거를 로컬에서만 열리는 웹 대시보드에서 확인한다."
+            "ko": "실행 기록, 발견 항목, 증거는 내 컴퓨터에서만 열리는 웹 대시보드로 본다.",
+            "en": "Runs, findings and evidence are viewed in a web dashboard that opens only on the local machine."
           }
         }
       ],
@@ -509,13 +588,13 @@
         ]
       },
       "principles": {
-        "en": [
-          "No brute force, fuzzing or load testing. The target's availability comes first.",
-          "Valefor never writes secrets or raw response bodies to reports or logs."
-        ],
         "ko": [
           "무차별 대입, 퍼징, 부하 테스트는 하지 않는다. 대상의 가용성이 먼저다.",
-          "비밀 값과 응답 원문은 보고서나 로그에 남기지 않는다."
+          "비밀 값과 응답 원문은 보고서와 로그에 남기지 않는다."
+        ],
+        "en": [
+          "No brute force, fuzzing or load testing. The target's availability comes first.",
+          "Secrets and raw responses never go into reports or logs."
         ]
       },
       "repo": "GrayOM/Valefor"
@@ -523,13 +602,8 @@
     {
       "slug": "mobile",
       "name": "Mobile Security Workbench",
-      "url": "https://github.com/GrayOM/mobile_allinone",
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/GrayOM/mobile_allinone"
-        }
-      ],
+      "url": "",
+      "links": [],
       "tags": [
         "Python",
         "FastAPI",
@@ -543,11 +617,11 @@
         "ko": "모바일 앱 취약점 진단 에이전트"
       },
       "why": {
-        "en": [
-          "It brings the whole mobile assessment into one place and uses AI where it helps, instead of switching between separate tools for each step."
-        ],
         "ko": [
-          "단계마다 다른 도구를 오가는 대신 모바일 진단 전체를 한곳에 모으고, 도움이 되는 지점에 AI를 활용한다."
+          "진단 단계마다 다른 도구를 오가는 게 번거로워서 모바일 진단을 한곳에 모았고, AI는 도움이 되는 부분에만 쓴다."
+        ],
+        "en": [
+          "Switching between a different tool for every step was tedious, so this brings mobile assessment into one place and uses AI only where it helps."
         ]
       },
       "features": [
@@ -557,8 +631,8 @@
             "ko": "앱 분석"
           },
           "text": {
-            "en": "Upload an APK or IPA for static analysis, with MobSF, APKiD and similar tools wrapped in one interface.",
-            "ko": "APK나 IPA를 올리면 정적 분석을 한다. MobSF, APKiD 같은 도구를 하나의 화면에서 쓴다."
+            "ko": "APK나 IPA를 올리면 정적 분석을 한다. MobSF, APKiD 같은 도구를 한 화면에서 쓴다.",
+            "en": "Upload an APK or IPA to run static analysis. Tools such as MobSF and APKiD are used from the same screen."
           }
         },
         {
@@ -567,8 +641,8 @@
             "ko": "점검 기준"
           },
           "text": {
-            "en": "Checks items for Korean critical information infrastructure and electronic financial services, alongside OWASP MASTG.",
-            "ko": "주요정보통신기반시설 항목과 전자금융기반시설 항목을 점검하고, OWASP MASTG 기준도 함께 쓴다."
+            "ko": "주요정보통신기반시설과 전자금융기반시설 점검 항목을 쓰고, OWASP MASTG 기준도 같이 본다.",
+            "en": "Uses the Korean critical infrastructure and electronic finance checklists, plus OWASP MASTG."
           }
         },
         {
@@ -577,8 +651,8 @@
             "ko": "동적 진단"
           },
           "text": {
-            "en": "Runs live tests through ADB, Frida, objection and drozer, with traffic through mitmproxy, Burp or Fiddler, inside the approved scope.",
-            "ko": "ADB, Frida, objection, drozer로 실시간 진단을 하고, 트래픽은 mitmproxy, Burp, Fiddler로 본다. 승인된 범위 안에서만 동작한다."
+            "ko": "ADB, Frida, objection, drozer로 실시간 진단을 하고 트래픽은 mitmproxy, Burp, Fiddler로 본다. 승인받은 범위 안에서만 한다.",
+            "en": "Live testing runs through ADB, Frida, objection and drozer, with traffic in mitmproxy, Burp or Fiddler. Only inside the approved scope."
           }
         },
         {
@@ -587,8 +661,8 @@
             "ko": "증거 타임라인"
           },
           "text": {
-            "en": "The workbench records every action and its output on one timeline per run.",
-            "ko": "진단 중 수행한 작업과 결과를 실행 단위로 하나의 타임라인에 기록한다."
+            "ko": "진단 중에 한 작업과 결과를 실행 하나당 타임라인 하나에 순서대로 기록한다.",
+            "en": "Every action and its result is logged in order on one timeline per run."
           }
         },
         {
@@ -597,8 +671,8 @@
             "ko": "증거 기반 판정"
           },
           "text": {
-            "en": "The workbench confirms a finding only when the same run produced the required evidence or a reviewer approved it.",
-            "ko": "같은 실행에서 필요한 증거가 나왔거나 검토자가 승인했을 때만 취약점으로 확정한다."
+            "ko": "같은 실행에서 필요한 증거가 나왔거나 검토자가 승인한 경우에만 취약점으로 확정한다.",
+            "en": "A finding is confirmed only if the same run produced the required evidence or a reviewer approved it."
           }
         },
         {
@@ -607,8 +681,8 @@
             "ko": "보고서"
           },
           "text": {
-            "en": "Exports the vulnerability report as a DOCX document.",
-            "ko": "취약점 보고서를 DOCX 문서로 내보낸다."
+            "ko": "취약점 보고서를 DOCX로 내보낸다.",
+            "en": "Exports the vulnerability report as DOCX."
           }
         }
       ],
@@ -633,13 +707,13 @@
         ]
       },
       "principles": {
-        "en": [
-          "Tests stay inside the approved scope.",
-          "A finding needs evidence from the run. An assumption is not enough."
-        ],
         "ko": [
-          "진단은 승인된 범위 안에서만 한다.",
-          "취약점 판정에는 실행에서 나온 증거가 필요하다. 추정만으로는 판정하지 않는다."
+          "진단은 승인받은 범위 안에서만 한다.",
+          "취약점 판정에는 실행에서 나온 증거가 필요하다. 추측만으로는 판정하지 않는다."
+        ],
+        "en": [
+          "Testing stays inside the approved scope.",
+          "A finding needs evidence from the run. A guess is not enough."
         ]
       },
       "repo": "GrayOM/mobile_allinone"
@@ -663,11 +737,11 @@
         "ko": "Windows C/S 클라이언트 진단 하네스"
       },
       "why": {
-        "en": [
-          "Desktop clients such as trading, ERP and utility programs ship as compiled binaries, so a web scanner cannot see them. This harness brings binary analysis, runtime observation and traffic into one assessment."
-        ],
         "ko": [
-          "HTS·ERP·데스크톱 유틸리티 같은 클라이언트는 컴파일된 바이너리로 배포돼 웹 스캐너로는 보이지 않는다. 바이너리 분석, 실행 시 관측, 통신 기록을 한 진단으로 묶는다."
+          "HTS, ERP, 데스크톱 유틸리티 같은 클라이언트는 컴파일된 바이너리로 배포돼서 웹 스캐너로는 보이지 않는다. 바이너리 분석, 실행 중 관찰, 통신 기록을 하나의 진단으로 이어 붙였다."
+        ],
+        "en": [
+          "Desktop clients like trading apps, ERP and utilities ship as compiled binaries, so a web scanner can't see them. This ties binary analysis, runtime observation and traffic records into one assessment."
         ]
       },
       "features": [
@@ -677,8 +751,8 @@
             "ko": "인벤토리"
           },
           "text": {
-            "en": "Hashes, file type, PE structure, signature, runtime (.NET, VB6, Electron, native) and packer signs for EXE, DLL, MSI and ZIP. Archives are extracted safely and read-only.",
-            "ko": "EXE·DLL·MSI·ZIP의 해시, 파일 유형, PE 구조, 서명, 런타임(.NET, VB6, Electron, 네이티브), 패커 징후를 정리한다. 압축 파일은 안전하게 읽기 전용으로 푼다."
+            "ko": "EXE, DLL, MSI, ZIP의 해시, 파일 유형, PE 구조, 서명, 런타임(.NET, VB6, Electron, 네이티브), 패커 흔적을 정리한다. 압축 파일은 읽기 전용으로 안전하게 푼다.",
+            "en": "Records hash, file type, PE structure, signature, runtime (.NET, VB6, Electron, native) and packer traces for EXE, DLL, MSI and ZIP files. Archives are unpacked read-only."
           }
         },
         {
@@ -687,8 +761,8 @@
             "ko": "함수 단위 분석"
           },
           "text": {
-            "en": "Finds function boundaries and calls with capstone and .NET IL, cross-checks with capa, and proves source-to-sink flows with angr.",
-            "ko": "capstone과 .NET IL로 함수 경계와 호출 관계를 찾고, capa로 교차 확인하며, angr로 입력에서 위험 함수까지의 흐름을 증명한다."
+            "ko": "capstone과 .NET IL로 함수 경계와 호출 관계를 찾고, capa로 교차 확인하고, angr로 입력에서 위험 함수까지 흐름이 이어지는지 확인한다.",
+            "en": "Finds function boundaries and calls with capstone and .NET IL, cross-checks with capa, and uses angr to confirm that input actually flows to a dangerous function."
           }
         },
         {
@@ -697,8 +771,8 @@
             "ko": "CS-01~CS-18 체크리스트"
           },
           "text": {
-            "en": "Checks 18 client/server items such as SQL injection, authorization, authentication, update integrity and local storage.",
-            "ko": "SQL 인젝션, 권한 검증, 인증 절차, 업데이트 무결성, 로컬 저장 등 C/S 점검 18개 항목을 판정한다."
+            "ko": "SQL 인젝션, 권한 검증, 인증 절차, 업데이트 무결성, 로컬 저장 등 C/S 점검 18개 항목을 판정한다.",
+            "en": "Judges 18 client/server items, including SQL injection, authorization, authentication, update integrity and local storage."
           }
         },
         {
@@ -707,8 +781,8 @@
             "ko": "위험도 기반 심층 분석"
           },
           "text": {
-            "en": "Ranks every function by risk. High items all get a deep review, and the ledger keeps discovery coverage and deep-review coverage as separate numbers.",
-            "ko": "모든 함수를 위험도로 분류해 High는 전부 심층 분석하고, 탐색 커버리지와 심층 커버리지를 따로 기록한다."
+            "ko": "모든 함수에 위험도를 매기고 High는 전부 깊게 분석한다. 훑어본 범위와 깊게 본 범위는 따로 기록한다.",
+            "en": "Every function gets a risk rating and all High ones get a deep review. How much was scanned and how much was reviewed deeply are recorded separately."
           }
         },
         {
@@ -717,8 +791,8 @@
             "ko": "실행 시 관측·통신"
           },
           "text": {
-            "en": "Links Frida observations, Burp history, PCAP and ProcMon records to the static results, inside an approved session.",
-            "ko": "승인된 세션 안에서 Frida 관측, Burp 기록, PCAP, ProcMon 기록을 정적 분석 결과와 연결한다."
+            "ko": "승인된 세션 안에서 Frida 관찰, Burp 기록, PCAP, ProcMon 기록을 정적 분석 결과와 맞춰 본다.",
+            "en": "Inside an approved session, Frida observations, Burp history, PCAP and ProcMon records are matched against the static results."
           }
         },
         {
@@ -727,8 +801,8 @@
             "ko": "보고서·증적"
           },
           "text": {
-            "en": "Builds the Korean report and the per-item evidence folders from the checklist results, not by hand.",
-            "ko": "체크리스트 판정으로 국문 결과서와 항목별 증적 폴더를 만든다. 손으로 쓰지 않는다."
+            "ko": "체크리스트 판정에서 국문 결과서와 항목별 증적 폴더를 자동으로 만든다. 손으로 쓰지 않는다.",
+            "en": "The Korean report and the per-item evidence folders are generated from the checklist results, not written by hand."
           }
         }
       ],
@@ -753,13 +827,13 @@
         ]
       },
       "principles": {
+        "ko": [
+          "프로세스 attach, 서버 요청, 대상 실행은 승인 세션이 있어야만 한다.",
+          "도구가 없거나 시간이 초과된 경우는 양호가 아니라 제한 사항으로 기록한다. AI 가설은 실행으로 재현될 때까지 후보로 둔다."
+        ],
         "en": [
           "Attaching to a process, sending server requests and running the target all need an approved session.",
-          "A missing tool or a timeout is recorded as a limit, never as a pass. AI hypotheses stay candidates until a run reproduces them."
-        ],
-        "ko": [
-          "프로세스 attach, 서버 요청, 대상 실행은 모두 승인 세션이 있어야 한다.",
-          "도구 미설치나 타임아웃은 양호가 아니라 제한 사항으로 기록한다. AI 가설은 실행으로 재현되기 전까지 후보로 남는다."
+          "A missing tool or a timeout is logged as a limit, not as a pass. AI hypotheses stay candidates until a run reproduces them."
         ]
       },
       "repo": "GrayOM/CS_Security_finder"
@@ -780,15 +854,15 @@
         "CLI"
       ],
       "summary": {
-        "en": "Works out which AI skills, plugins and MCP servers to install automatically, based on the work you do",
-        "ko": "하는 일을 바탕으로 자동으로 설치할 AI 스킬, 플러그인, MCP 서버를 정해 주는 프로젝트"
+        "ko": "하는 일을 물어보고 필요한 AI 스킬, 플러그인, MCP 서버를 찾아 설치해 주는 도구",
+        "en": "Asks what you do, then finds and installs the AI skills, plugins and MCP servers you need"
       },
       "why": {
-        "en": [
-          "Setting up plugins, skills and MCP servers took too much manual work. Most users would never find the right ones on their own, so this tool asks about their work, then finds and installs what fits."
-        ],
         "ko": [
-          "플러그인, 스킬, MCP 서버를 설정하는 과정이 너무 불편했다. 일반 사용자는 자기에게 맞는 것을 스스로 찾아내기 어렵다. 그래서 하는 일을 물어보고, 찾는 일과 설치까지 대신해 주는 도구를 만들었다."
+          "플러그인, 스킬, MCP 서버를 설정하는 게 너무 번거로웠고, 일반 사용자가 자기에게 맞는 걸 직접 찾기도 어렵다. 그래서 하는 일을 물어보고 찾기부터 설치까지 대신 해 주는 도구를 만들었다."
+        ],
+        "en": [
+          "Setting up plugins, skills and MCP servers was a hassle, and most people can't easily find the right ones. So I built a tool that asks what you do, then finds and installs them for you."
         ]
       },
       "features": [
@@ -798,8 +872,8 @@
             "ko": "에이전트 감지"
           },
           "text": {
-            "en": "Finds which coding agents are installed and where their configuration lives.",
-            "ko": "설치된 코딩 에이전트와 설정 파일 위치를 찾는다."
+            "ko": "설치된 코딩 에이전트와 설정 파일 위치를 찾는다.",
+            "en": "Finds the coding agents installed and where their config files are."
           }
         },
         {
@@ -808,8 +882,8 @@
             "ko": "업무 인터뷰"
           },
           "text": {
-            "en": "Asks about your field and tasks, then infers the capabilities you need.",
-            "ko": "분야와 하는 일을 묻고, 필요한 기능을 추론한다."
+            "ko": "분야와 하는 일을 물어보고 필요한 기능을 추론한다.",
+            "en": "Asks about your field and tasks and works out what you need."
           }
         },
         {
@@ -818,8 +892,8 @@
             "ko": "이유가 붙은 추천"
           },
           "text": {
-            "en": "Recommends from a built-in registry and GitHub, with the reason for each pick, what it left out and what is still missing.",
-            "ko": "내장 목록과 GitHub에서 추천하고, 고른 이유, 제외한 것, 아직 채우지 못한 부분을 함께 보여 준다."
+            "ko": "내장 목록과 GitHub에서 추천하고, 고른 이유와 뺀 것, 아직 부족한 부분도 같이 보여 준다.",
+            "en": "Recommends from a built-in list and GitHub, and shows why each was picked, what was left out and what is still missing."
           }
         },
         {
@@ -828,8 +902,8 @@
             "ko": "한 번의 승인"
           },
           "text": {
-            "en": "Shows the full plan with a security review and asks once before it changes anything.",
-            "ko": "보안 검토가 포함된 전체 계획을 보여 주고, 무엇이든 바꾸기 전에 한 번 승인을 받는다."
+            "ko": "보안 검토가 들어간 전체 계획을 보여 주고, 아무것도 바꾸기 전에 한 번만 승인을 받는다.",
+            "en": "Shows the full plan with a security review and asks for approval once, before changing anything."
           }
         },
         {
@@ -838,8 +912,8 @@
             "ko": "안전한 설치"
           },
           "text": {
-            "en": "Backs up configs, merges them atomically, installs pinned versions, runs health checks and rolls back on failure.",
-            "ko": "설정을 백업하고 원자적으로 병합한 뒤 고정된 버전을 설치한다. 상태 점검에 실패하면 되돌린다."
+            "ko": "설정을 백업하고 한 번에 병합한 뒤 버전을 고정해서 설치한다. 상태 점검이 실패하면 되돌린다.",
+            "en": "Backs up the config, merges it in one step, installs pinned versions, and rolls back if the health check fails."
           }
         }
       ],
@@ -864,13 +938,13 @@
         ]
       },
       "principles": {
-        "en": [
-          "It installs nothing without one explicit approval.",
-          "You can roll back every change."
-        ],
         "ko": [
-          "명시적 승인 없이는 아무것도 설치하지 않는다.",
+          "명시적인 승인 없이는 아무것도 설치하지 않는다.",
           "모든 변경은 되돌릴 수 있다."
+        ],
+        "en": [
+          "Nothing is installed without explicit approval.",
+          "Every change can be rolled back."
         ]
       },
       "repo": "GrayOM/Agent_Guidance"
@@ -892,15 +966,15 @@
         "OSINT"
       ],
       "summary": {
-        "en": "Passive-first OSINT that maps a domain's public exposure with almost no load on the target",
-        "ko": "대상에 거의 부하를 주지 않고 도메인의 외부 노출 범위를 파악하는 패시브 우선 OSINT 도구"
+        "ko": "대상에 거의 부하를 주지 않고 도메인의 외부 노출 범위를 파악하는 패시브 우선 OSINT 도구",
+        "en": "Passive-first OSINT tool that maps what a domain exposes publicly, with almost no load on the target"
       },
       "why": {
-        "en": [
-          "Many clients worry about availability first, and any reconnaissance that might slow their service is a problem. ALR is built for that case. It collects only what can be learned with minimal traffic, which makes it the most OSINT that can be done when availability is the main concern."
-        ],
         "ko": [
-          "가용성을 가장 걱정하는 고객사가 많다. 서비스에 조금이라도 부담을 주는 정찰은 문제가 된다. ALR은 그런 상황을 위해 만들었다. 최소한의 트래픽으로 알 수 있는 정보만 모으기 때문에, 가용성이 최우선인 고객사 입장에서 할 수 있는 최대한의 OSINT다."
+          "고객사 중에는 가용성을 가장 걱정하는 곳이 많다. 서비스에 조금이라도 부담이 갈 수 있는 정찰은 곤란하다. ALR은 그런 경우를 위해 만들었다. 최소한의 트래픽으로 알 수 있는 정보만 모으기 때문에, 가용성이 최우선일 때 할 수 있는 가장 폭넓은 OSINT다."
+        ],
+        "en": [
+          "Many clients care about availability above all, and reconnaissance that might slow their service is a problem. ALR is for that case. It gathers only what minimal traffic can reveal, so it is about as much OSINT as you can do when availability is the top concern."
         ]
       },
       "features": [
@@ -940,8 +1014,8 @@
             "ko": "노출 면 분석"
           },
           "text": {
-            "en": "Groups the findings into one view of what the target exposes.",
-            "ko": "찾은 정보를 묶어 대상의 외부 노출 현황으로 정리한다."
+            "ko": "찾은 정보를 모아서 대상의 외부 노출 현황으로 정리한다.",
+            "en": "Pulls the findings together into one picture of what the target exposes."
           }
         },
         {
@@ -950,8 +1024,8 @@
             "ko": "보고서"
           },
           "text": {
-            "en": "Writes JSON, Markdown and PDF reports, with an optional AI summary.",
-            "ko": "JSON, Markdown, PDF 보고서를 만들고, 필요하면 AI 요약을 붙인다."
+            "ko": "JSON, Markdown, PDF 보고서를 만들고, 원하면 AI 요약을 붙인다.",
+            "en": "Writes JSON, Markdown and PDF reports, with an AI summary if you want one."
           }
         }
       ],
@@ -974,13 +1048,13 @@
         ]
       },
       "principles": {
-        "en": [
-          "No attacks and no exploitation.",
-          "ALR keeps traffic to the target to a minimum."
-        ],
         "ko": [
           "공격이나 익스플로잇은 하지 않는다.",
           "대상으로 가는 트래픽은 최소한으로 유지한다."
+        ],
+        "en": [
+          "No attacks, no exploitation.",
+          "Traffic to the target is kept to a minimum."
         ]
       },
       "repo": "GrayOM/Availability-Low-Reconnaissance"
@@ -1013,11 +1087,11 @@
         "ko": "입문자를 위한 웹 해킹 워게임 플랫폼"
       },
       "why": {
-        "en": [
-          "Many people want to become hackers but do not know how to start studying, and plain study material gets boring fast. Hack Guidance turns the learning into a game where each challenge is a case to investigate."
-        ],
         "ko": [
-          "해커가 되고 싶어도 어떻게 공부해야 할지 모르는 사람이 많고, 공부만 하다 보면 금방 지루해진다. Hack Guidance는 학습을 게임 컨셉으로 묶었다. 문제마다 조사해야 할 사건이 주어진다."
+          "해커가 되고 싶어도 어디서부터 공부할지 모르는 사람이 많고, 공부만 하면 금방 지루해진다. Hack Guidance는 학습을 게임으로 만들었다. 문제마다 조사해야 할 사건이 하나씩 주어진다."
+        ],
+        "en": [
+          "Many people want to get into hacking but don't know where to start, and studying alone gets boring fast. Hack Guidance makes learning a game: every challenge is a case you have to investigate."
         ]
       },
       "features": [
@@ -1037,8 +1111,8 @@
             "ko": "사건 기반 진행"
           },
           "text": {
-            "en": "Each challenge opens a case file and simulated services in an OS-like workspace, with analysis tools beside them.",
-            "ko": "문제마다 사건 파일과 가상 서비스가 OS처럼 생긴 작업 공간에 열리고, 분석 도구를 함께 쓴다."
+            "ko": "문제를 열면 사건 파일과 가상 서비스가 OS처럼 생긴 작업 공간에 열리고, 분석 도구도 같이 쓸 수 있다.",
+            "en": "Opening a challenge brings up a case file and simulated services in an OS-like workspace, with analysis tools next to them."
           }
         },
         {
@@ -1047,8 +1121,8 @@
             "ko": "힌트"
           },
           "text": {
-            "en": "Hints guide the next step without giving away the answer.",
-            "ko": "정답을 알려 주지 않고 다음 단계를 안내한다."
+            "ko": "정답은 알려 주지 않고 다음에 할 일만 짚어 준다.",
+            "en": "Hints point to the next step without giving the answer."
           }
         },
         {
@@ -1057,8 +1131,8 @@
             "ko": "서버 검증"
           },
           "text": {
-            "en": "The server checks each flag. The browser never sees the answer.",
-            "ko": "플래그는 브라우저가 아니라 서버에서 검증한다."
+            "ko": "플래그는 브라우저가 아니라 서버에서 검증한다.",
+            "en": "Flags are checked on the server, not in the browser."
           }
         },
         {
@@ -1067,8 +1141,8 @@
             "ko": "진행도, 랭킹, 수료증"
           },
           "text": {
-            "en": "The site tracks progress and rankings for each user and issues a verifiable certificate when the course is complete.",
-            "ko": "사용자별 진행도와 랭킹을 기록하고, 과정을 마치면 확인 가능한 수료증을 발급한다."
+            "ko": "사용자별 진행도와 랭킹을 기록하고, 과정을 마치면 확인할 수 있는 수료증을 발급한다.",
+            "en": "Progress and ranking are tracked per user, and finishing the course earns a certificate that can be verified."
           }
         }
       ],
@@ -1091,11 +1165,11 @@
         ]
       },
       "principles": {
-        "en": [
-          "Every challenge runs on simulated services. Nothing connects to real systems."
-        ],
         "ko": [
-          "모든 문제는 가상 서비스에서 진행하며, 실제 시스템에는 연결하지 않는다."
+          "모든 문제는 가상 서비스에서 진행하고, 실제 시스템에는 연결하지 않는다."
+        ],
+        "en": [
+          "All challenges run on simulated services. Nothing connects to a real system."
         ]
       },
       "repo": "GrayOM/Hack_guidance"
@@ -1119,11 +1193,11 @@
         "ko": "웹 진단용 Fiddler 트래픽 키워드 필터"
       },
       "why": {
-        "en": [
-          "During manual testing, the useful clues are often things developers left behind, such as a commented-out endpoint, test code or a debug message. These rules filter traffic for those words and mark the matching sessions, so they do not get lost in a long session list."
-        ],
         "ko": [
-          "수동 진단에서 쓸모 있는 단서는 개발자가 남겨 둔 것인 경우가 많다. 주석 처리된 엔드포인트, 테스트 코드, 디버그 메시지 같은 것들이다. 이 규칙은 트래픽에서 그런 단어를 걸러, 정보 노출 가능성이 있는 흔적이 묻히지 않고 눈에 띄게 한다."
+          "수동 진단에서 쓸 만한 단서는 개발자가 남겨 둔 것인 경우가 많다. 주석 처리된 엔드포인트, 테스트 코드, 디버그 메시지 같은 것들이다. 이 규칙은 트래픽에서 그런 단어를 찾아 표시해서, 정보 노출 가능성이 있는 흔적이 세션 목록에 묻히지 않게 한다."
+        ],
+        "en": [
+          "In manual testing, the useful clues are often things the developers left behind: a commented-out endpoint, test code, a debug message. These rules look for such words in traffic and mark the sessions, so they don't get lost in a long session list."
         ]
       },
       "features": [
@@ -1133,8 +1207,8 @@
             "ko": "키워드 필터"
           },
           "text": {
-            "en": "Flags sessions containing words such as dev or test endpoints, sensitive data, error messages and admin paths.",
-            "ko": "개발·테스트 엔드포인트, 민감 정보, 오류 메시지, 관리자 경로 같은 단어가 들어간 세션을 표시한다."
+            "ko": "개발·테스트 엔드포인트, 민감 정보, 오류 메시지, 관리자 경로 같은 단어가 들어간 세션을 표시한다.",
+            "en": "Marks sessions that contain words like dev or test endpoints, sensitive data, error messages or admin paths."
           }
         },
         {
@@ -1143,8 +1217,8 @@
             "ko": "숨은 정보 노출 탐지"
           },
           "text": {
-            "en": "Finds comments and test code left in responses.",
-            "ko": "응답에 남아 있는 주석과 테스트 코드를 찾아낸다."
+            "ko": "응답에 남아 있는 주석과 테스트 코드를 찾는다.",
+            "en": "Finds comments and test code left in responses."
           }
         },
         {
@@ -1153,8 +1227,8 @@
             "ko": "색상과 메모"
           },
           "text": {
-            "en": "Marks matching sessions with colors and notes so they are easy to find again.",
-            "ko": "해당 세션에 색상과 메모를 달아 다시 찾기 쉽게 한다."
+            "ko": "표시한 세션에 색과 메모를 달아서 나중에 다시 찾기 쉽게 한다.",
+            "en": "Adds a color and a note to marked sessions so they are easy to find again."
           }
         },
         {
@@ -1163,8 +1237,8 @@
             "ko": "패턴 점검"
           },
           "text": {
-            "en": "Highlights JWTs, weak security headers and injection-shaped parameters.",
-            "ko": "JWT, 약한 보안 헤더, 인젝션 형태의 파라미터를 강조한다."
+            "ko": "JWT, 취약한 보안 헤더, 인젝션처럼 생긴 파라미터를 강조한다.",
+            "en": "Highlights JWTs, weak security headers and parameters that look like injection."
           }
         },
         {
@@ -1173,8 +1247,8 @@
             "ko": "Recon & Intel 메뉴"
           },
           "text": {
-            "en": "A second script analyses JS, HTML and JSON for clue paths, token hints and CORS or auth clues.",
-            "ko": "두 번째 스크립트가 JS, HTML, JSON을 분석해 단서가 되는 경로, 토큰, CORS·인증 관련 흔적을 찾는다."
+            "ko": "두 번째 스크립트가 JS, HTML, JSON을 분석해서 단서가 되는 경로, 토큰, CORS·인증 관련 흔적을 찾는다.",
+            "en": "A second script reads JS, HTML and JSON and picks out clue paths, tokens and CORS or auth hints."
           }
         }
       ],
