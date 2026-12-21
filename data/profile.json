@@ -220,6 +220,27 @@
                 "url": "https://wordpress.org/plugins/gamipress/"
               }
             ]
+          },
+          {
+            "id": "CVE-2026-150992",
+            "target": "Smash Balloon Social Post Feed (WordPress plugin)",
+            "summary": {
+              "en": "Text posted on a connected Facebook Page runs as script in an administrator's session (no WordPress account needed, fixed in 4.18.0)",
+              "ko": "연결된 Facebook 페이지에 올린 글이 관리자 세션에서 스크립트로 실행됨 (WordPress 계정 불필요, 4.18.0에서 수정)"
+            },
+            "severity": "High",
+            "cvss": "CVSS 7.1",
+            "url": "https://www.cve.org/CVERecord?id=CVE-2026-150992",
+            "writeup": "",
+            "refs": [
+              {
+                "label": {
+                  "en": "Plugin",
+                  "ko": "플러그인"
+                },
+                "url": "https://wordpress.org/plugins/custom-facebook-feed/"
+              }
+            ]
           }
         ]
       },
@@ -254,7 +275,7 @@
         ]
       }
     ],
-    "pending": 6,
+    "pending": 5,
     "pending_rewarded": 0,
     "stars_asof": "2026-10-27"
   },
