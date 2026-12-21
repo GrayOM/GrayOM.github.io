@@ -48,8 +48,10 @@
     .step p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
     .stage { position: relative; margin-top: 8px; }
-    .stage canvas { display: block; width: 100%; }
-    .projects { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; position: relative; z-index: 1; margin-top: -2px; }
+    .stage { max-width: 1180px; }
+    .stage .tree { display: block; width: 100%; height: auto; margin-top: 24px;
+      -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 46%, #000 62%, transparent 100%); }
+    .projects { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; position: relative; z-index: 1; margin-top: -9%; }
     .proj { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 18px; border-radius: 14px; border: 1px solid var(--line);
       background: linear-gradient(180deg, rgba(19, 26, 46, 0.95), rgba(14, 18, 35, 0.95)); transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s; }
     a.proj:hover { border-color: rgba(52, 211, 153, 0.6); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 28px rgba(52, 211, 153, 0.12); }
@@ -86,7 +88,7 @@
   </header>
 
   <main class="wrap stage" id="stage">
-    <canvas id="tree" aria-label="A glowing tree whose roots reach five projects" role="img"></canvas>
+    <img class="tree" src="img/tree.jpg" width="1280" height="960" alt="A glowing world tree whose roots reach five projects" fetchpriority="high">
     <div class="projects" id="projects"></div>
   </main>
 
@@ -138,173 +140,10 @@
       const go = el.querySelector(".go");
       if (go) go.textContent = I18N[lang].open;
     });
-    layout();
   }
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; renderText(); }));
 
-  // ── tree ────────────────────────────────────────────────────────────────
-  const cv = document.getElementById("tree");
-  const ctx = cv.getContext("2d");
-  const stage = document.getElementById("stage");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const LEAF = ["#4f8cff", "#6366f1", "#8b5cf6", "#c084fc", "#f472b6", "#22d3ee"];
-  let W = 0, H = 0, dpr = 1, base = null, pulses = [], roots = [], stars = [], tips = [], running = false, visible = true;
-
-  function rng(seed) { let a = seed >>> 0; return () => { a += 0x6d2b79f5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  const bez = (p, t) => { const u = 1 - t; return [u*u*u*p[0][0] + 3*u*u*t*p[1][0] + 3*u*t*t*p[2][0] + t*t*t*p[3][0], u*u*u*p[0][1] + 3*u*u*t*p[1][1] + 3*u*t*t*p[2][1] + t*t*t*p[3][1]]; };
-
-  function computeTips() {
-    // root tips sit above the centre of each project card (or evenly spaced when cards stack)
-    const sr = stage.getBoundingClientRect();
-    const cards = [...projectsEl.children].map((c) => c.getBoundingClientRect());
-    const sameRow = cards.length && cards.every((c) => Math.abs(c.top - cards[0].top) < 4);
-    if (sameRow) return cards.map((c) => c.left + c.width / 2 - sr.left);
-    const n = cards.length, pad = Math.min(60, W * 0.1);
-    return cards.map((_, i) => pad + ((W - pad * 2) * i) / (n - 1));
-  }
-
-  function build() {
-    const R = rng(20261221);
-    const off = document.createElement("canvas");
-    off.width = Math.round(W * dpr); off.height = Math.round(H * dpr);
-    const g = off.getContext("2d"); g.scale(dpr, dpr);
-    const groundY = H * 0.7, cx = W / 2;
-
-    // sky glow + moon + stars
-    let bg = g.createRadialGradient(cx, H * 0.34, 10, cx, H * 0.34, Math.max(W, H) * 0.62);
-    bg.addColorStop(0, "rgba(34, 211, 238, 0.16)"); bg.addColorStop(0.45, "rgba(99, 102, 241, 0.09)"); bg.addColorStop(1, "rgba(2, 6, 23, 0)");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    stars = [];
-    for (let i = 0; i < Math.round(W / 6); i++) stars.push({ x: R() * W, y: R() * groundY * 0.95, r: R() * 1.2 + 0.3, a: R() * 0.6 + 0.2, p: R() * 6.28 });
-    g.fillStyle = "#fff";
-    stars.forEach((s) => { g.globalAlpha = s.a * 0.6; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill(); });
-    g.globalAlpha = 1;
-
-    // branches (trunk + recursion), leaves collected at the tips
-    const leaves = [], scale = Math.min(W, 1000) / 1000;
-    function branch(x, y, ang, len, w, depth) {
-      const bend = (R() - 0.5) * 0.5, x1 = x + Math.cos(ang) * len, y1 = y + Math.sin(ang) * len;
-      const mx = x + Math.cos(ang + bend) * len * 0.55, my = y + Math.sin(ang + bend) * len * 0.55;
-      const col = depth < 2 ? "#2f7a58" : depth < 5 ? "#2a5f6e" : "#3b5ba8";
-      g.strokeStyle = col; g.lineWidth = Math.max(0.6, w); g.lineCap = "round";
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
-      if (depth < 4) { g.save(); g.globalAlpha = 0.35; g.strokeStyle = "#34d399"; g.lineWidth = Math.max(0.5, w * 0.35); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); g.restore(); }
-      if (depth >= 4 && depth < 7 && R() < 0.5) leaves.push([mx + (R() - 0.5) * 10 * scale, my + (R() - 0.5) * 10 * scale, (R() * 2 + 1.5) * scale]);
-      if (depth >= 7 || len < 7 * scale) { for (let k = 0; k < 4; k++) leaves.push([x1 + (R() - 0.5) * 22 * scale, y1 + (R() - 0.5) * 22 * scale, (R() * 2.5 + 1.6) * scale]); return; }
-      const n = depth < 2 ? 3 : R() < 0.35 ? 3 : 2;
-      for (let i = 0; i < n; i++) {
-        const spread = (i - (n - 1) / 2) * (0.72 + R() * 0.3) + (R() - 0.5) * 0.3;
-        branch(x1, y1, (ang + spread) + (-Math.PI / 2 - (ang + spread)) * 0.06, len * (0.77 + R() * 0.08), w * 0.68, depth + 1);
-      }
-    }
-    const trunkW = 30 * scale + 6;
-    // trunk body
-    const tg = g.createLinearGradient(0, groundY, 0, groundY - H * 0.2);
-    tg.addColorStop(0, "#14532d"); tg.addColorStop(1, "#1f6f50");
-    g.fillStyle = tg; g.beginPath();
-    g.moveTo(cx - trunkW * 0.9, groundY + 4); g.quadraticCurveTo(cx - trunkW * 0.45, groundY - H * 0.1, cx - trunkW * 0.38, groundY - H * 0.2);
-    g.lineTo(cx + trunkW * 0.38, groundY - H * 0.2); g.quadraticCurveTo(cx + trunkW * 0.45, groundY - H * 0.1, cx + trunkW * 0.9, groundY + 4); g.fill();
-    // glowing hollow
-    let hg = g.createRadialGradient(cx, groundY - H * 0.1, 2, cx, groundY - H * 0.1, trunkW * 1.4);
-    hg.addColorStop(0, "rgba(163, 255, 120, 0.85)"); hg.addColorStop(1, "rgba(52, 211, 153, 0)");
-    g.fillStyle = hg; g.fillRect(cx - trunkW * 2, groundY - H * 0.1 - trunkW * 2, trunkW * 4, trunkW * 4);
-    branch(cx, groundY - H * 0.19, -Math.PI / 2, H * 0.115, trunkW * 0.55, 0);
-
-    // canopy: additive glow clusters
-    g.globalCompositeOperation = "lighter";
-    leaves.forEach(([x, y, r]) => {
-      const c = LEAF[(R() * LEAF.length) | 0];
-      const lg = g.createRadialGradient(x, y, 0, x, y, r * 2.2);
-      lg.addColorStop(0, c + "60"); lg.addColorStop(1, c + "00");
-      g.fillStyle = lg; g.beginPath(); g.arc(x, y, r * 2.2, 0, 6.283); g.fill();
-    });
-    g.globalAlpha = 1;
-    for (let i = 0; i < 90; i++) { const l = leaves[(R() * leaves.length) | 0]; if (!l) break; g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(l[0] + (R() - 0.5) * 18, l[1] + (R() - 0.5) * 14, R() * 1.3 + 0.4, 0, 6.283); g.fill(); }
-    g.globalCompositeOperation = "source-over";
-
-    // ground line
-    const gl = g.createLinearGradient(cx - W * 0.45, 0, cx + W * 0.45, 0);
-    gl.addColorStop(0, "rgba(34,211,238,0)"); gl.addColorStop(0.5, "rgba(34,211,238,0.75)"); gl.addColorStop(1, "rgba(34,211,238,0)");
-    g.fillStyle = gl; g.fillRect(cx - W * 0.45, groundY, W * 0.9, 1.5);
-
-    // roots: five main roots to the project cards + circuit-style twigs
-    roots = [];
-    const tipY = H - 3, n = tips.length;
-    tips.forEach((tx, i) => {
-      const spread = (i - (n - 1) / 2) / ((n - 1) / 2);
-      const p = [[cx + spread * trunkW * 0.5, groundY + 2], [cx + spread * W * 0.06, groundY + (tipY - groundY) * 0.45], [tx - (tx - cx) * 0.25, groundY + (tipY - groundY) * 0.62], [tx, tipY]];
-      roots.push(p);
-      const rg = g.createLinearGradient(0, groundY, 0, tipY);
-      rg.addColorStop(0, "#3f7d4a"); rg.addColorStop(1, "#d4a84a");
-      g.strokeStyle = rg; g.lineCap = "round";
-      g.lineWidth = Math.max(2.2, 7 * scale); g.beginPath(); g.moveTo(...p[0]); g.bezierCurveTo(...p[1], ...p[2], ...p[3]); g.stroke();
-      g.save(); g.globalAlpha = 0.5; g.strokeStyle = "#34d399"; g.lineWidth = 1; g.beginPath(); g.moveTo(...p[0]); g.bezierCurveTo(...p[1], ...p[2], ...p[3]); g.stroke(); g.restore();
-      // circuit twigs
-      for (let k = 0; k < 7; k++) {
-        const t = 0.12 + R() * 0.8, [sx, sy] = bez(p, t);
-        let x = sx, y = sy, dir = R() < 0.5 ? -1 : 1;
-        g.strokeStyle = "rgba(103, 232, 249, 0.55)"; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(x, y);
-        const steps = 2 + ((R() * 3) | 0);
-        for (let s = 0; s < steps; s++) { x += dir * (8 + R() * 22) * scale + dir * 4; y += (4 + R() * 16) * scale; g.lineTo(x, y); if (R() < 0.5) { y += (6 + R() * 14) * scale; g.lineTo(x, y); } }
-        g.stroke();
-        g.globalCompositeOperation = "lighter";
-        const c = R() < 0.35 ? "#fbbf24" : "#67e8f9";
-        const ng = g.createRadialGradient(x, y, 0, x, y, 9); ng.addColorStop(0, c); ng.addColorStop(1, c + "00");
-        g.fillStyle = ng; g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill();
-        g.globalCompositeOperation = "source-over";
-        g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 1.5, 0, 6.283); g.fill();
-      }
-      // tip node over the card
-      g.globalCompositeOperation = "lighter";
-      const tg2 = g.createRadialGradient(tx, tipY, 0, tx, tipY, 18); tg2.addColorStop(0, "#fde68a"); tg2.addColorStop(1, "#fde68a00");
-      g.fillStyle = tg2; g.beginPath(); g.arc(tx, tipY, 18, 0, 6.283); g.fill();
-      g.globalCompositeOperation = "source-over";
-      g.fillStyle = "#fff"; g.beginPath(); g.arc(tx, tipY, 3, 0, 6.283); g.fill();
-    });
-    base = off;
-    pulses = roots.map((p, i) => ({ p, t: (i * 0.23) % 1, v: 0.09 + (i % 3) * 0.015 }));
-  }
-
-  function frame(now) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(base, 0, 0, W, H);
-    if (reduce) return;
-    const t = now / 1000;
-    ctx.globalCompositeOperation = "lighter";
-    stars.forEach((s) => { const a = 0.35 + 0.65 * Math.sin(t * 1.3 + s.p); if (a > 0.7 && s.r > 0.9) { ctx.fillStyle = `rgba(200,230,255,${(a - 0.7) * 1.4})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.2, 0, 6.283); ctx.fill(); } });
-    pulses.forEach((o) => {
-      const tt = (1 - ((t * o.v + o.t) % 1)); // flows up from the project to the tree
-      for (let k = 0; k < 7; k++) {
-        const [x, y] = bez(o.p, Math.min(1, tt + k * 0.012)), a = 1 - k / 7;
-        const r = 7 * a + 1.5; const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 2);
-        gr.addColorStop(0, `rgba(190,255,220,${0.9 * a})`); gr.addColorStop(1, "rgba(52,211,153,0)");
-        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 6.283); ctx.fill();
-      }
-    });
-    ctx.globalCompositeOperation = "source-over";
-  }
-  function loop(now) { if (!running) return; frame(now); requestAnimationFrame(loop); }
-  function start() { if (reduce || running || !visible || document.hidden) return; running = true; requestAnimationFrame(loop); }
-  function stop() { running = false; }
-
-  function layout() {
-    W = stage.clientWidth;
-    H = Math.round(Math.max(520, Math.min(W * 0.62, 700)));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px";
-    tips = computeTips();
-    build();
-    frame(performance.now());
-  }
-
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(stage);
   renderText();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-  start();
 })();
 </script>
 </body>
