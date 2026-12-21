@@ -839,6 +839,112 @@
       "repo": "GrayOM/CS_Security_finder"
     },
     {
+      "slug": "leviathan",
+      "name": "Leviathan",
+      "url": "",
+      "links": [],
+      "tags": [
+        "Python",
+        "SQLite",
+        "Docker",
+        "IDA Pro",
+        "Frida"
+      ],
+      "summary": {
+        "ko": "허가된 CTF·해킹방어대회를 혼자 푸는 자율 에이전트",
+        "en": "Autonomous agent that plays authorized CTFs and hacking contests on its own"
+      },
+      "why": {
+        "ko": [
+          "CTF는 문제 유형이 다양하고 시간이 빠듯하다. 정찰부터 풀이, 플래그 제출까지 사람 없이 이어서 하는 에이전트를 만들고, 풀 때마다 배운 것을 남겨 다음 문제에 다시 쓰게 했다."
+        ],
+        "en": [
+          "CTFs have many kinds of challenges and little time. I built an agent that goes from recon to solving to flag submission without a person, and keeps what it learns from each solve so it can reuse it on the next challenge."
+        ]
+      },
+      "features": [
+        {
+          "title": {
+            "ko": "대회 유형",
+            "en": "Contest types"
+          },
+          "text": {
+            "ko": "Jeopardy, Attack & Defense, AI 보안 대회를 한 엔진으로 다룬다. 웹, pwn, 리버싱, 암호, 포렌식 등 전문 에이전트가 나눠서 푼다.",
+            "en": "Handles Jeopardy, Attack & Defense and AI security contests with one engine. Specialist agents cover web, pwn, reversing, crypto and forensics."
+          }
+        },
+        {
+          "title": {
+            "ko": "도구",
+            "en": "Tools"
+          },
+          "text": {
+            "ko": "셸, HTTP, IDA Pro(헤드리스), Frida, Burp, Fiddler를 쓴다. 허용된 범위 밖으로 나가는 요청은 코드에서 막는다.",
+            "en": "Uses shell, HTTP, headless IDA Pro, Frida, Burp and Fiddler. Requests outside the allowed scope are blocked in code."
+          }
+        },
+        {
+          "title": {
+            "ko": "플래그 검증",
+            "en": "Flag checking"
+          },
+          "text": {
+            "ko": "플래그는 추측하지 않고 도구 출력에서 뽑아 형식을 확인한 다음 제출한다.",
+            "en": "Flags are never guessed. They are taken from tool output and format-checked before submission."
+          }
+        },
+        {
+          "title": {
+            "ko": "경험 축적",
+            "en": "Learning from solves"
+          },
+          "text": {
+            "ko": "푼 문제와 실패한 문제를 기록하고, 정리한 스킬을 다음 문제에 넣어 준다.",
+            "en": "Records solved and failed challenges and feeds the skills it distills into the next one."
+          }
+        },
+        {
+          "title": {
+            "ko": "모델 선택",
+            "en": "Model routing"
+          },
+          "text": {
+            "ko": "문제 난이도에 따라 모델을 바꾸고, 예산 한도를 넘지 않게 관리한다.",
+            "en": "Switches models by difficulty and keeps spending under a budget cap."
+          }
+        }
+      ],
+      "flow": {
+        "ko": [
+          "대회 범위 확인",
+          "정찰",
+          "분석과 도구 실행",
+          "검증",
+          "플래그 제출",
+          "리포트"
+        ],
+        "en": [
+          "Check contest scope",
+          "Recon",
+          "Analysis and tools",
+          "Verification",
+          "Flag submission",
+          "Report"
+        ]
+      },
+      "principles": {
+        "ko": [
+          "허가된 대회에서만 동작한다. 범위 밖 네트워크 요청은 막는다.",
+          "대회 규정이 AI나 자동화를 금지하면 실행하지 않는다."
+        ],
+        "en": [
+          "Runs only in authorized contests. Network requests outside the scope are blocked.",
+          "If the rules forbid AI or automation, it does not run."
+        ]
+      },
+      "repo": "GrayOM/Leviathan"
+    },
+    {
       "slug": "agent-guidance",
       "name": "Agent Guidance",
       "url": "https://github.com/GrayOM/Agent_Guidance",
