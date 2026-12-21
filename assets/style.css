@@ -347,3 +347,59 @@ a, button, .card { cursor: pointer; }
   .lb-body { gap: 18px; }
   .lb-rank .n { font-size: 3.2rem; }
 }
+
+/* Sefirot: keep the image uncropped so the constellation links track its roots. */
+.sefirot-map {
+  position: relative;
+  margin-top: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: #020c16;
+  isolation: isolate;
+}
+.sefirot-map img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.tree-core {
+  position: absolute; left: 50%; top: 44.75%; width: 9%; aspect-ratio: 1;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(closest-side, #ffdb97b0, #ffb95035 40%, transparent);
+  animation: sefirot-pulse 3s ease-in-out infinite alternate;
+}
+@keyframes sefirot-pulse { from { opacity: .15; } to { opacity: .9; } }
+.tree-path {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; fill: none; stroke: #ffe2ac; stroke-width: 2.6; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #ffb95c); opacity: 0; transition: opacity .3s;
+}
+.tree-star {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 15%; height: 17%; min-height: 44px; z-index: 1;
+  display: grid; place-items: center; border-radius: 12px;
+}
+.tree-star::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, #ffd79052, transparent);
+  opacity: 0; transition: opacity .25s;
+}
+.tree-name {
+  position: absolute; bottom: 97%; padding: 4px 11px; border: 1px solid #fbd59a66;
+  background: #04101eee; border-radius: 6px; color: #ffe2ac; font: 500 .84rem var(--mono);
+  pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s;
+}
+.tree-star:hover { text-decoration: none; }
+.tree-star:focus-visible { outline: 2px solid #ffda9d; outline-offset: -2px; }
+.tree-star:is(:hover, :focus-visible, :active) + .tree-path,
+.tree-star:is(:hover, :focus-visible, :active) .tree-name,
+.tree-star:is(:hover, :focus-visible, :active)::before { opacity: 1; transform: none; }
+@media (hover: none), (max-width: 700px) {
+  .sefirot-map { margin-bottom: 42px; }
+  .tree-name {
+    top: 100%; bottom: auto; transform: none; opacity: 1; pointer-events: auto; padding: 4px 0;
+    border: none; background: transparent; color: var(--fg-2);
+    font: 500 clamp(10px, 2.6vw, 13px) var(--sans);
+  }
+  .tree-star:is(:focus-visible, :active) .tree-name { color: #ffe2ac; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-core { animation: none; opacity: .5; }
+  .tree-path, .tree-star::before, .tree-name { transition: none; }
+}

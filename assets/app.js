@@ -113,6 +113,32 @@
     </nav>`;
   }
 
+  function sefirotMap(projects) {
+    // Trace roots in the original 1672 × 941 artwork. Keep links in the same coordinate space.
+    const stars = [
+      ["oss-lab", "OSS", 245, 837, "M246 793 C277 704 338 756 436 693 S583 687 681 644 Q800 606 836 421"],
+      ["valefor", "Valefor", 560, 848, "M560 811 C553 725 540 742 657 693 S781 665 815 568 Q850 511 836 421"],
+      ["mobile", "Mobile", 838, 855, "M838 820 C878 718 788 742 838 672 S872 528 836 421"],
+      ["cs-finder", "CS", 1124, 851, "M1124 812 C1120 775 1180 717 1062 687 S929 667 898 583 Q843 510 836 421"],
+      ["leviathan", "Leviathan", 1426, 838, "M1425 797 C1405 704 1356 756 1252 688 S1149 684 998 632 Q890 577 836 421"]
+    ];
+    const title = lang === "ko" ? "세계수의 별자리에서 프로젝트 열기" : "Explore projects through the World Tree";
+    const links = stars.map(([slug, label, x, y, path]) => {
+      const project = projects.find((item) => item.slug === slug);
+      if (!project) return "";
+      return `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${esc(project.name)}"
+        style="left:${100 * x / 1672}%;top:${100 * y / 941}%">
+        <span class="tree-name">${esc(label)}</span>
+      </a>
+      <svg class="tree-path" viewBox="0 0 1672 941" aria-hidden="true"><path d="${path}"/></svg>`;
+    }).join("");
+    return `<nav class="sefirot-map" aria-label="${title}">
+      <img src="assets/sefirot.webp" width="1672" height="941" alt="">
+      <span class="tree-core" aria-hidden="true"></span>
+      ${links}
+    </nav>`;
+  }
+
   function renderProject(d, list, i) {
     const ui = UI[lang];
     const p = list[i];
@@ -146,6 +172,7 @@
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
           ${links ? `<div class="btns">${links}</div>` : ""}
         </header>
+        ${p.slug === "sefirot" ? sefirotMap(list) : ""}
         ${block(ui.why, why)}
         ${block(ui.features, feats)}
         ${block(ui.flow, flow)}
