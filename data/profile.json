@@ -281,6 +281,38 @@
   },
   "projects": [
     {
+      "slug": "sefirot",
+      "name": "Sefirot",
+      "url": "",
+      "tags": [
+        "Python",
+        "Git",
+        "automation"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Intro page",
+            "ko": "소개 페이지"
+          },
+          "url": "./sefirot/"
+        }
+      ],
+      "summary": {
+        "en": "Top-level manager that oversees the security projects",
+        "ko": "보안 프로젝트들을 감독하는 최상위 관리자"
+      },
+      "why": {
+        "en": [
+          "Sefirot sits above the other projects like a tree. It collects what each one learns, turns it into general rules and hands them back to the projects that need them."
+        ],
+        "ko": [
+          "Sefirot는 다른 프로젝트들 위에 서 있는 나무처럼 동작한다. 각 프로젝트가 배운 것을 모아 일반 규칙으로 바꾸고, 필요한 프로젝트에 다시 나눠 준다."
+        ]
+      },
+      "repo": "GrayOM/Sefirot"
+    },
+    {
       "slug": "oss-lab",
       "name": "OSS Vulnerability Research Lab",
       "url": "",
