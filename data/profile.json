@@ -290,71 +290,81 @@
         "Git"
       ],
       "summary": {
-        "ko": "보안 프로젝트들을 위에서 관리하는 상위 프로젝트",
-        "en": "Top-level project that manages my security projects"
+        "ko": "모든 하위 프로젝트를 총괄하고 지식과 경험을 공유하는 최상위 프로젝트",
+        "en": "Top-level project that oversees every sub-project and shares knowledge and experience between them"
       },
       "why": {
         "ko": [
-          "프로젝트가 여러 개로 늘면서 각자 배운 것이 따로 흩어졌다. 그래서 한 단계 위에서 결과를 모으고, 쓸 만한 것을 골라 다시 나눠 주는 프로젝트를 따로 뒀다."
+          "프로젝트마다 각자의 영역에서 쌓아온 지식과 경험이 개별적으로 관리되면서, 다른 프로젝트에서 활용할 수 있는 기술과 노하우까지 분산되어 있었다.",
+          "이를 하나의 지식 체계로 통합하고, 각 프로젝트에 필요한 지식과 경험을 다시 분배하기 위해 Sefirot를 개발했다."
         ],
         "en": [
-          "As the projects multiplied, what each one learned stayed scattered. So I added one project above them that gathers the results and hands the useful parts back."
+          "Each project kept its own knowledge and experience, so techniques and know-how that other projects could use were scattered.",
+          "Sefirot was built to merge them into one knowledge system and redistribute what each project needs."
         ]
       },
       "features": [
         {
           "title": {
-            "ko": "결과 수집",
-            "en": "Collecting"
+            "ko": "지식 수확 (Knowledge Harvesting)",
+            "en": "Knowledge Harvesting"
           },
           "text": {
-            "ko": "각 프로젝트가 낸 결과와 배운 점을 Git 저장소로 받아 온다.",
-            "en": "Pulls each project's results and lessons in through its Git repository."
+            "ko": "하위 프로젝트에서 축적된 지식과 경험, 진단 결과 및 시행착오를 중앙 저장소로 수집한다.",
+            "en": "Collects the knowledge, experience, assessment results and trial and error built up in the sub-projects into a central repository."
           }
         },
         {
           "title": {
-            "ko": "일반화",
-            "en": "Generalizing"
+            "ko": "지식 통합 (Knowledge Integration)",
+            "en": "Knowledge Integration"
           },
           "text": {
-            "ko": "한 대상에서만 통하는 내용은 걸러내고, 어디에나 쓸 수 있는 규칙으로 바꿔 기록한다.",
-            "en": "Drops what only works on one target and records the rest as rules that apply anywhere."
+            "ko": "최상위 모델이 수집된 지식과 경험을 분석하고, 중복되거나 상충하는 내용을 검토해 활용 가치와 신뢰도를 재평가하여 기록한다.",
+            "en": "The top-level model analyzes what was collected, reviews duplicated or conflicting content, and records it again with a re-evaluated value and reliability."
           }
         },
         {
           "title": {
-            "ko": "다시 전달",
-            "en": "Handing back"
+            "ko": "지식 증류 (Knowledge Distillation)",
+            "en": "Knowledge Distillation"
           },
           "text": {
-            "ko": "규칙을 필요한 프로젝트에만 보내고, 각 프로젝트가 지시대로 움직이는지 확인한다.",
-            "en": "Sends each rule only to the projects that need it, and checks that they follow the directions."
+            "ko": "최상위 모델이 통합된 지식에서 각 하위 프로젝트의 특성과 목적에 필요한 핵심 지식과 경험을 선별하고 정제한다.",
+            "en": "From the integrated knowledge, the top-level model selects and refines the core knowledge and experience that fit each sub-project's nature and purpose."
+          }
+        },
+        {
+          "title": {
+            "ko": "지식 환류 (Knowledge Feedback)",
+            "en": "Knowledge Feedback"
+          },
+          "text": {
+            "ko": "정제된 지식을 각 하위 프로젝트에 전달하고, 적용 과정에서 발생한 새로운 경험과 결과를 다시 수집한다.",
+            "en": "Delivers the refined knowledge to each sub-project, then collects the new experience and results that come from applying it."
           }
         }
       ],
       "flow": {
         "ko": [
-          "프로젝트별 결과 수집",
-          "일반화",
-          "필요한 프로젝트에 전달",
-          "결과 확인"
+          "지식 수확 — 하위 프로젝트의 지식과 경험 수집",
+          "지식 통합 — 수집된 지식의 검토 및 재평가",
+          "지식 증류 — 프로젝트별 핵심 지식 선별 및 정제",
+          "지식 환류 — 지식 재분배 및 새로운 경험 축적"
         ],
         "en": [
-          "Collect results",
-          "Generalize",
-          "Send to the projects that need it",
-          "Check the outcome"
+          "Harvesting: collect knowledge and experience from the sub-projects",
+          "Integration: review and re-evaluate what was collected",
+          "Distillation: select and refine the core knowledge for each project",
+          "Feedback: redistribute it and accumulate new experience"
         ]
       },
       "principles": {
         "ko": [
-          "프로젝트 사이의 연락은 Git 저장소로만 한다.",
-          "각 프로젝트의 안전 기준과 승인 절차는 바꾸지 않는다."
+          "하나의 프로젝트에서 얻은 경험이 모든 프로젝트의 성장으로 이어지도록 한다."
         ],
         "en": [
-          "Projects talk to each other only through Git repositories.",
-          "The safety rules and approval steps of each project stay as they are."
+          "Experience gained in one project should lead to the growth of every project."
         ]
       },
       "repo": "GrayOM/Sefirot"
