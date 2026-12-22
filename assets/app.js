@@ -247,7 +247,7 @@
       : "";
     const row = (f) => `<div class="row">
               <div class="id">${ext(f.url, `${esc(f.id === "Credited" ? ui.credited : f.id)}${f.url ? ' <span aria-hidden="true">↗</span>' : ""}`)}</div>
-              <div><span class="repo">${esc(f.target)}</span>${stars(f)} <span class="what">· ${esc(t(f.summary))}</span>${
+              <div class="finding"><span class="repo">${esc(f.target)}</span>${stars(f)}<span class="what">${esc(t(f.summary))}</span>${
                 (f.refs || []).map((x) => ` ${ext(x.url, `${esc(t(x.label))} <span aria-hidden="true">↗</span>`)}`).join("")}${f.writeup ? ` ${ext(f.writeup, esc(ui.writeup))}` : ""
               }</div>
               ${badges(f)}
@@ -286,13 +286,14 @@
       )
       .join("")}</div>`;
 
-    const researchHtml = featHtml
-      ? `<div class="view-switch">
+    const viewSwitch = featHtml
+      ? `<div class="view-switch" role="group" aria-label="${esc(ui.research)}">
            <button type="button" data-view="featured" aria-controls="featured" aria-pressed="true">${esc(ui.featured)}</button>
            <button type="button" data-view="all" aria-controls="all" aria-pressed="false">${esc(ui.all)}</button>
-         </div>
-         <div id="featured">${featHtml}</div>
-         <div id="all" hidden>${table}</div>`
+         </div>`
+      : "";
+    const researchHtml = featHtml
+      ? `<div id="featured">${featHtml}</div><div id="all" hidden>${table}</div>`
       : table;
 
     // ── projects
@@ -360,7 +361,10 @@
     const body = secs
       .map(
         ([id, title, html]) =>
-          `<section class="sec" id="${id}">${head(title, secDesc(id))}<div class="body">${html}</div></section>`
+          `<section class="sec" id="${id}">
+             <header class="section-head">${head(title, secDesc(id))}${id === "research" ? viewSwitch : ""}</header>
+             <div class="body">${html}</div>
+           </section>`
       )
       .join("");
 
@@ -372,17 +376,38 @@
     markActive();
   }
 
+  // Reveal below-the-fold sections once, leaving all content visible without JS animation support.
+  let sectionObserver;
+  function revealSections() {
+    sectionObserver?.disconnect();
+    if (!window.IntersectionObserver || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    sectionObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.classList.add("entered");
+      }
+    });
+    for (const el of root.querySelectorAll(".sec, .dsec")) {
+      if (el.getBoundingClientRect().top >= window.innerHeight) sectionObserver.observe(el);
+    }
+  }
+
   // ── active pill item follows the section under the upper third of the screen
   function markActive() {
     if (root.querySelector(".detail")) return;
     const links = [...root.querySelectorAll(".pill .links a")];
+    const target = links.find(a => a.hash === location.hash);
     let current = "home";
     for (const a of links) {
       const el = document.getElementById(a.dataset.id);
       if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) current = a.dataset.id;
     }
     // At the very bottom the last section wins even if it is short.
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && links.length) current = links[links.length - 1].dataset.id;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && links.length) {
+      current = target && document.getElementById(target.dataset.id).getBoundingClientRect().top >= 0
+        ? target.dataset.id : links[links.length - 1].dataset.id;
+    }
     for (const a of links) {
       const on = a.dataset.id === current;
       a.classList.toggle("on", on);
@@ -390,6 +415,8 @@
       else a.removeAttribute("aria-current");
     }
   }
+  window.addEventListener("hashchange", markActive);
+  window.addEventListener("resize", markActive);
   let ticking = false;
   window.addEventListener(
     "scroll",
@@ -422,8 +449,24 @@
     url.searchParams.set("lang", lang);
     history.replaceState(null, "", url);
     const view = root.querySelector('.view-switch [aria-pressed="true"]')?.dataset.view;
+    // The English mobile header has two rows. Keep the same item below it after re-rendering.
+    const readingOrder = ".section-head, .feat .card, .row, .proj, .lb, .tl, .contact, .dhead, .dsec, .pager";
+    const visibleItems = () => [...root.querySelectorAll(readingOrder)].filter(el => el.offsetHeight);
+    const headerHeight = () => root.querySelector(".pill").offsetHeight;
+    const items = visibleItems();
+    const top = headerHeight();
+    const index = items.findIndex(el => el.getBoundingClientRect().bottom > top);
+    const offset = items[index]?.getBoundingClientRect().top - top;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
     render();
     if (view) showResearch(view);
+    if (atEnd) window.scrollTo(0, document.documentElement.scrollHeight);
+    else if (index >= 0 && window.scrollY > 0) {
+      const item = visibleItems()[index];
+      if (item) window.scrollBy(0, item.getBoundingClientRect().top - headerHeight() - offset);
+    }
+    revealSections();
+    markActive();
     const btn = root.querySelector(`.pill .lang button[data-lang="${lang}"]`);
     if (btn) btn.focus({ preventScroll: true });
   }
@@ -449,6 +492,7 @@
         const el = document.getElementById(location.hash.slice(1));
         if (el) el.scrollIntoView();
       }
+      revealSections();
     })
     .catch(() => {
       root.innerHTML = `<p style="padding:24px">${esc(UI[lang].error)}</p>`;
