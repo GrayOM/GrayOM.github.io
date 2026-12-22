@@ -219,6 +219,7 @@
 
     const home = `<section class="home wrap" id="home">
       <div class="portrait"><img class="metal" src="assets/grayom-metal.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
+      <canvas class="signals" aria-hidden="true"></canvas>
       <div class="identity">
         <h1>${esc(d.handle)}</h1>
         <div class="role"><strong>${esc(t(d.name))}</strong><span>${esc(t(d.tagline))}</span></div>
@@ -374,6 +375,207 @@
     root.innerHTML = `${nav}${home}<main class="wrap">${body}
       <footer><span>${esc(d.copyright || "")}</span><span>${esc(ui.updated)} ${esc(d.updated)}</span></footer></main>`;
     markActive();
+    mountSignals();
+  }
+
+  // Rebind the canvas after a language change without leaving an old loop running.
+  let stopSignals;
+  function mountSignals() {
+    stopSignals?.();
+    const canvas = root.querySelector(".signals");
+    const ctx = canvas?.getContext("2d");
+    if (!ctx) return;
+
+    const home = canvas.parentElement;
+    const mark = home.querySelector(".portrait");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = true, frame = 0, previous = 0, seconds = 0;
+    let width, height, x, y, scale;
+
+    function paint() {
+      drawSignals(ctx, seconds, width, height, x, y, scale);
+    }
+
+    function measure() {
+      const bounds = home.getBoundingClientRect();
+      const rect = mark.getBoundingClientRect();
+      width = document.documentElement.clientWidth;
+      height = home.offsetHeight;
+      if (!width || !height || !rect.width || !rect.height) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(3200000 / (width * height)));
+      canvas.style.width = width + "px";
+      canvas.style.left = -bounds.left + "px";
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2 - bounds.top;
+      scale = Math.min(rect.width / 840, rect.height / 560);
+      paint();
+    }
+
+    function tick(now) {
+      if (!previous || now - previous >= 1000 / 60 - 1) {
+        if (previous) seconds += Math.min(.1, (now - previous) / 1000);
+        previous = now;
+        if (scale) paint();
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible && !motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+
+    const view = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    const resize = window.ResizeObserver && new ResizeObserver(measure);
+    view?.observe(home);
+    resize?.observe(home);
+    resize?.observe(mark);
+    window.addEventListener("resize", measure);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener?.("change", sync);
+    measure();
+    sync();
+    stopSignals = () => {
+      cancelAnimationFrame(frame);
+      view?.disconnect();
+      resize?.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener?.("change", sync);
+    };
+  }
+
+  function drawSignals(c,t,W,H,cx,cy,unit){
+    const {sin,cos,PI,abs,exp,min,max,hypot}=Math,TAU=2*PI;
+    const small=W<=760,k=small?min(2.3,.80/unit):min(1.4,1/unit);
+    const mint='119,255,209',frost='201,232,255',green='70,219,179';
+    const clamp=v=>min(1,max(0,v));
+    const smooth=v=>(v=clamp(v),v*v*(3-2*v));
+    let seed=557;
+    function random(){return ((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+    c.clearRect(0,0,W,H); c.save();c.translate(cx,cy);c.scale(unit,unit);
+    c.translate(6,-42);
+    const left=(-cx/unit)-6,top=(-cy/unit)+42;
+    function haze(x,y,rx,ry,ang,rgb,a) {
+      c.save();c.translate(x,y);c.rotate(ang);c.scale(rx,ry);
+      const g=c.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,'rgba('+rgb+','+a+')');
+      g.addColorStop(.22,'rgba('+rgb+','+(.57*a)+')');
+      g.addColorStop(.58,'rgba('+rgb+','+(.16*a)+')');
+      g.addColorStop(1,'rgba('+rgb+',0)');
+      c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    function pen(col,a,b){
+      c.lineWidth=b;c.strokeStyle='rgba('+col+','+a+')';c.stroke();
+    }
+    c.globalCompositeOperation='lighter';
+    haze(-248,88,413,125,-.46,'40,175,136',.10);
+    haze(276,-98,363,114,-.4,'40,175,136',.1);
+    // occlude the streams under the polished rim, then let them reappear inside it
+    c.save();c.beginPath();c.rect(left-3,top-3,W/unit+6,H/unit+6);
+    c.moveTo(58,-134);c.bezierCurveTo(-89,-157,-226,-30,-171,78);
+    c.bezierCurveTo(-124,184,85,175,163,52);
+    c.bezierCurveTo(222,-38,160,-116,58,-134);c.closePath();
+    c.moveTo(45,-96);c.bezierCurveTo(-47,-107,-159,-27,-123,47);
+    c.bezierCurveTo(-81,132,74,117,122,33);
+    c.bezierCurveTo(159,-37,104,-83,45,-96);c.closePath();
+    c.clip('evenodd');
+    // Distribute the incoming streams around the mark, following the available
+    // space in the masthead. Each cubic ends at the same optical centre.
+    const count=16;
+    const L=min(630,-left*.64), R=min(615,left+W/unit+22);
+    const T=min(430,-top+20), B=min(465,top+H/unit+18);
+    const feeds=Array.from({length:count},(_,i)=>{
+      const angle=TAU*(i+.11+.055*sin(2.7*i))/count;
+      const ax=cos(angle),ay=sin(angle);
+      const radius=min((ax<0?L:R)/abs(ax),(ay<0?T:B)/abs(ay));
+      const turn=.16*sin(1.51*i+.4)+.10*cos(.8*i);
+      const reach=radius*.72;
+      const inner=radius*.45;
+      return [ax*radius,ay*radius,
+              reach*cos(angle+turn),reach*sin(angle+turn),
+              inner*cos(angle-.64*turn),inner*sin(angle-.64*turn)];
+    });
+    let power=0;
+    feeds.forEach(([x,y,bx,by,dx,dy],i)=>{
+      const m=hypot(x,y),nx=-y/m,ny=x/m,col=i%3===0?frost:mint;
+      function pos(p,spread){
+        const q=1-p;
+        const offset=spread*q*(1.14+.36*cos(p*5+i));
+        return [q*q*q*x+3*q*q*p*bx+3*q*p*p*dx+nx*offset,
+                q*q*q*y+3*q*q*p*by+3*q*p*p*dy+ny*offset];
+      }
+      function trail(p,len,spread,col,alpha,width,graded){
+        const start=max(0,p-len),a=pos(start,spread),b=pos(p,spread);
+        c.beginPath();c.moveTo(...a);
+        const steps=len>.4?38:7;
+        for(let j=1;j<=steps;j++)c.lineTo(...pos(start+(p-start)*j/steps,spread));
+        if(graded){
+          const g=c.createLinearGradient(...a,...b);
+          g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.65,'rgba('+col+','+alpha*.38+')');
+          g.addColorStop(1,'rgba('+col+','+alpha+')');c.lineWidth=width;c.strokeStyle=g;c.stroke();
+        }else pen(col,alpha,width);
+      }
+      for(let lane=0;lane<(small?3:6);lane++){
+        const spread=(random()-.5)*min(92,m*.22);
+        trail(.988,.98,spread,col,.044+random()*.078,.72*k,false);
+        const speed=(3+((i+lane)%3))/12;
+        const p=(random()+speed*t)%1;
+        const value=random();
+        const light=(.24+.72*value)*smooth(p*6)*smooth((1-p)*8);
+        if(light>.006){
+          const [X,Y]=pos(p,spread),[prevX,prevY]=pos(p-.004,spread);
+          const r=(.65+value*1.22)*k;
+          c.save();c.translate(X,Y);c.rotate(Math.atan2(Y-prevY,X-prevX));
+          c.fillStyle='rgba('+col+','+light+')';c.fillRect(-r*(1+2*value),-r/2,r*(1+2*value),r);
+          if(value>.69)c.fillRect(-r*5,-r/2,r,r);
+          c.restore();
+        }
+      }
+      // The tail follows the same curve as the head, with one stream entering the core per beat.
+      const period=4, t0=period*((i*7)%count)/count;
+      const p=((t+period-t0)%period)/period;
+      if(i%2===0)power+=exp(-p*period*5.5)*smooth(p*period*10)*1.68;
+      for(let j=0;j<(small?1:2);j++){
+        const q=(p+j*(.395+.05*sin(i*1.7)))%1,offset=j===0?0:((i%2)*2-1)*min(30,m*.068);
+        const [X,Y]=pos(q,offset),[xp,yp]=pos(q-.002,offset);
+        const theta=Math.atan2(Y-yp,X-xp);
+        const e=smooth(q*6)*smooth((1-q)*31)*(j?.48:1);
+        if(e<.005)continue;
+        const v=k*(j?.83:1);
+        trail(q,.145,offset,col,.20*e,5*v,true);
+        trail(q,.16,offset,col,.94*e,1.45*v,true);
+        haze(X,Y,24*v,7*v,theta,col,.45*e);
+        c.save();c.translate(X,Y);c.rotate(theta);
+        c.fillStyle='rgba(227,255,251,'+e+')';c.fillRect(-6*v,-1.1*v,7*v,2.2*v);
+        c.fillStyle='rgba('+col+','+.76*e+')';c.fillRect(-12*v,-v,3*v,2*v);
+        c.restore();
+      }
+    });
+    c.restore();
+    // A short optical response at the actual four-point centre.
+    const beat=min(1,power);
+    haze(0,0,94,85,0,green,.18+.34*beat);
+    haze(0,0,41,37,0,mint,.24+.45*beat);
+    haze(0,0,80,2.6,.18,mint,.16+.40*beat);
+    haze(0,0,3.2,69,.44,frost,.15+.24*beat);
+    haze(0,0,11,10,0,frost,.52+.32*beat);
+    // Fade where the author's copy sits; all animation stays within the masthead.
+    c.globalCompositeOperation='destination-in';
+    const fade=c.createLinearGradient(left,0,0,0);
+    for(const [q,a] of [[0,0],[.33,.035],[.49,.08],[.62,.94],[.74,1],[1,1]])fade.addColorStop(q,'rgba(0,0,0,'+a+')');
+    c.fillStyle=fade;c.fillRect(left-2,top-2,W/unit+4,H/unit+4);
+    const vertical=c.createLinearGradient(0,top,0,top+H/unit);
+    for(const [q,a] of [[0,0],[.095,1],[.85,1],[1,0]])vertical.addColorStop(q,'rgba(0,0,0,'+a+')');
+    c.fillStyle=vertical;c.fillRect(left-2,top-2,W/unit+4,H/unit+4);
+    c.restore();
   }
 
   // Reveal below-the-fold sections once, leaving all content visible without JS animation support.
