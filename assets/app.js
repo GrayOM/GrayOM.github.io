@@ -10,7 +10,7 @@
       home: "Home", research: "Research", projects: "Projects", experience: "Experience", contact: "Contact",
       awards: "Awards", certs: "Certifications", education: "Education",
       short: { awards: "Awards", certs: "Certs", education: "Education" }, join: " & ",
-      featured: "Featured", all: "All findings", starsAsOf: (d) => `★ GitHub stars as of ${d}`, target: "TARGET", vector: "VECTOR", impact: "IMPACT",
+      featured: "Featured", all: "All findings", starsAsOf: (d) => `GitHub stars as of ${d}`, target: "TARGET", vector: "VECTOR", impact: "IMPACT",
       credited: "Credited", writeup: "write-up", updated: "Last updated", scroll: "scroll ↓",
       stats: { cve: "CVEs", credited: "Credited findings", bounty: "Bug bounties", pending: "Pending disclosure" },
       bounties: "Bug Bounty",
@@ -32,7 +32,7 @@
       home: "홈", research: "연구", projects: "프로젝트", experience: "경력", contact: "연락처",
       awards: "수상", certs: "자격증", education: "학력",
       short: { awards: "수상", certs: "자격", education: "학력" }, join: "·",
-      featured: "대표 사례", all: "전체 목록", starsAsOf: (d) => `★ GitHub star 수, ${d} 기준`, target: "TARGET", vector: "VECTOR", impact: "IMPACT",
+      featured: "대표 사례", all: "전체 목록", starsAsOf: (d) => `GitHub star 수, ${d} 기준`, target: "TARGET", vector: "VECTOR", impact: "IMPACT",
       credited: "크레딧", writeup: "분석 글", updated: "최종 수정", scroll: "스크롤 ↓",
       stats: { cve: "CVE", credited: "크레딧", bounty: "버그바운티", pending: "공개 대기" },
       bounties: "버그바운티",
@@ -86,7 +86,17 @@
   };
 
   // GitHub stars of the target repository, recorded in the data with a date (research.stars_asof).
-  const stars = (f) => (f.stars ? ` <span class="stars" title="GitHub stars">★ ${esc(f.stars)}</span>` : "");
+  const starIcon = ICON(`
+    <path fill="#ffc658" d="M11 2.4a1.12 1.12 0 0 1 2 0l2.86 5.85 6.45.94a1.12 1.12 0 0 1 .62 1.91l-4.67 4.53 1.1 6.41a1.1 1.1 0 0 1-1.61 1.16L12 20.17 6.25 23.2a1.1 1.1 0 0 1-1.61-1.16l1.1-6.41-4.67-4.53a1.12 1.12 0 0 1 .62-1.91l6.45-.94Z"/>
+    <path fill="#ffebad" d="M12 2.9V13L2 10.2l6.9-1Z"/>
+    <path fill="#e79c30" d="M12 13l6.1 8.9-6.1-3.2-6.1 3.2Z"/>
+  `);
+  const stars = (f) => {
+    if (f.stars == null || f.stars === "") return "";
+    const date = data.research?.stars_asof;
+    const label = date ? UI[lang].starsAsOf(date) : "GitHub stars";
+    return `<span class="stars" role="img" aria-label="${esc(label)} · ${esc(f.stars)}" title="${esc(label)}">${starIcon}${esc(f.stars)}</span>`;
+  };
   const badges = (f) =>
     `<span class="badges">${f.severity ? `<span class="badge ${esc(f.severity.toLowerCase())}">${esc(f.severity)}</span>` : ""}${
       f.cvss ? `<span class="badge">${esc(f.cvss)}</span>` : ""
@@ -238,7 +248,7 @@
             (f) => `<article class="card">
               <div class="top">${ext(f.url, `${esc(f.id)} <span aria-hidden="true">↗</span>`)}${badges(f)}</div>
               <dl>
-                <div><dt>${ui.target}</dt><dd class="target">${esc(f.target)}${stars(f)}</dd></div>
+                <div><dt>${ui.target}</dt><dd class="target"><span>${esc(f.target)}</span>${stars(f)}</dd></div>
                 <div><dt>${ui.vector}</dt><dd>${esc(t(f.featured.vector))}</dd></div>
                 <div><dt>${ui.impact}</dt><dd>${esc(t(f.featured.impact))}</dd></div>
               </dl>
@@ -248,7 +258,7 @@
       : "";
     const row = (f) => `<div class="row">
               <div class="id">${ext(f.url, `${esc(f.id === "Credited" ? ui.credited : f.id)}${f.url ? ' <span aria-hidden="true">↗</span>' : ""}`)}</div>
-              <div class="finding"><span class="repo">${esc(f.target)}</span>${stars(f)}<span class="what">${esc(t(f.summary))}</span>${
+              <div class="finding"><span class="repo"><span>${esc(f.target)}</span>${stars(f)}</span><span class="what">${esc(t(f.summary))}</span>${
                 (f.refs || []).map((x) => ` ${ext(x.url, `${esc(t(x.label))} <span aria-hidden="true">↗</span>`)}`).join("")}${f.writeup ? ` ${ext(f.writeup, esc(ui.writeup))}` : ""
               }</div>
               ${badges(f)}
@@ -277,7 +287,7 @@
         })()
       : "";
     const bountyHtml = (d.bounties || []).length ? `<div class="group">${d.bounties.map(row).join("")}</div>` : "";
-    const table = `<div class="sub">${r.stars_asof ? `<span class="asof">${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
+    const table = `<div class="sub">${r.stars_asof ? `<span class="asof">${starIcon}${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
       .map(
         (g) => `<div class="group"><h3>${esc(t(g.title))}</h3>${(g.items || [])
           .map(

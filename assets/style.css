@@ -292,7 +292,7 @@ html[lang=en] .stats .l { text-wrap: balance; }
   flex-wrap: wrap;
 }
 .badges:empty { display: none; }
-.badge,.stars,.tag,.asof {
+.badge,.tag,.asof {
   font: .875rem/1.55 var(--mono);
   letter-spacing: -.015em;
   color: var(--muted);
@@ -321,14 +321,42 @@ dd,.what,.row,.proj p,.detail .dsec {
   text-wrap: pretty;
 }
 .target,.repo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
   font: 700 clamp(1.375rem,1.85vw,1.5625rem)/1.36 Manrope,var(--sans);
   letter-spacing: -.03em;
   color: var(--fg);
 }
+.stars,.asof {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .stars {
-  display: inline-block;
-  margin-left: 5px;
+  flex: none;
   white-space: nowrap;
+  padding: 4px 9px;
+  color: #ffe3a1;
+  background: linear-gradient(115deg,#ffbe421c,#ffbe420c);
+  border: 1px solid #ffc65840;
+  border-radius: 7px;
+  font: 700 .875rem/1.2 Manrope,var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  transition: border-color .2s, background-color .2s;
+}
+.target .stars { font-size: .9375rem; }
+.stars svg,.asof svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+.stars svg { filter: drop-shadow(0 0 4px #ffc65840); }
+:is(.feat .card,.row):is(:hover,:focus-within) .stars {
+  border-color: #ffc65880;
+  background-color: #ffc6580d;
 }
 .group h3 {
   margin: 38px 0 18px;
@@ -616,7 +644,9 @@ footer {
   .feat .card,.row,.dsec { display: block; }
   .feat .card { padding: 26px 0; }
   .feat .top { margin-bottom: 12px; gap: 5px 16px; }
-  .badge,.stars,.tag,.asof { font-size: .8125rem; }
+  .badge,.tag,.asof { font-size: .8125rem; }
+  .target,.repo { gap: 6px 9px; }
+  .stars,.target .stars { padding: 3px 7px; font-size: .875rem; }
   .top a,.id { font-size: .9375rem; }
   .target { font-size: 1.3125rem; }
   dl { gap: 16px 25px; }
