@@ -92,10 +92,8 @@
       f.cvss ? `<span class="badge">${esc(f.cvss)}</span>` : ""
     }${f.bounty ? `<span class="badge bounty">${esc(UI[lang].bounty)}</span>` : ""}</span>`;
 
-  const head = (n, id, title, desc) =>
-    `<div class="reveal"><div class="label">${String(n).padStart(2, "0")} / ${esc(id)}</div><h2>${esc(title)}</h2>${
-      desc ? `<p class="desc">${esc(desc)}</p>` : ""
-    }</div>`;
+  const head = (title, desc) =>
+    `<div class="heading"><h2>${esc(title)}</h2>${desc ? `<p class="desc">${esc(desc)}</p>` : ""}</div>`;
 
   // ?p=<slug> opens a project's detail view; everything else is the one-page index.
   const currentSlug = () => new URLSearchParams(location.search).get("p");
@@ -104,12 +102,15 @@
   function navHtml(ids, detail) {
     const ui = UI[lang];
     return `<nav class="pill" aria-label="${esc(ui.navLabel)}">
-      <div class="links">${ids
-        .map((id) => `<a href="${detail ? pageUrl("", id) : `#${id}`}" data-id="${id}">${esc(ui[id])}</a>`)
-        .join("")}</div>
-      <div class="lang" role="group" aria-label="${esc(ui.langLabel)}">${LANGS.map(
-        (l) => `<button type="button" data-lang="${l}" aria-pressed="${l === lang}"${l === lang ? ' class="on"' : ""}>${l.toUpperCase()}</button>`
-      ).join('<span aria-hidden="true">/</span>')}</div>
+      <div class="nav-inner">
+        <a class="brand" href="${detail ? pageUrl("", "home") : "#home"}" aria-label="GrayOM">${MARK}</a>
+        <div class="links">${ids
+          .map((id) => `<a href="${detail ? pageUrl("", id) : `#${id}`}" data-id="${id}">${esc(ui[id])}</a>`)
+          .join("")}</div>
+        <div class="lang" role="group" aria-label="${esc(ui.langLabel)}">${LANGS.map(
+          (l) => `<button type="button" data-lang="${l}" aria-pressed="${l === lang}"${l === lang ? ' class="on"' : ""}>${l.toUpperCase()}</button>`
+        ).join('<span aria-hidden="true">/</span>')}</div>
+      </div>
     </nav>`;
   }
 
@@ -146,7 +147,7 @@
     document.documentElement.lang = lang;
     document.title = `${p.name} · ${d.handle}`;
     const links = (p.links || []).map((l) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(t(l.label))} ↗</a>`).join("");
-    const block = (label, html) => (html ? `<section class="dsec reveal"><h2 class="sub">${esc(label)}</h2>${html}</section>` : "");
+    const block = (label, html) => (html ? `<section class="dsec"><h2 class="sub">${esc(label)}</h2>${html}</section>` : "");
     const why = (t(p.why) || []).map((x) => `<p>${esc(x)}</p>`).join("");
     const feats = (p.features || []).length
       ? `<div class="fgrid">${p.features
@@ -165,7 +166,7 @@
     root.innerHTML = `${navHtml(["home", "research", "projects", "experience", "contact"], true)}
       <main class="wrap detail">
         <a class="back" href="${pageUrl("", "projects")}">${esc(ui.back)}</a>
-        <header class="dhead reveal">
+        <header class="dhead">
           <div class="label">PROJECT ${pad(i + 1)} / ${pad(list.length)}</div>
           <h1>${esc(p.name)}</h1>
           <p class="lede">${esc(t(p.summary))}</p>
@@ -202,20 +203,6 @@
     if (meta && d.description) meta.setAttribute("content", t(d.description));
 
     // ── home
-    const home = `<section class="home" id="home">
-      <div class="inner">
-        ${MARK}
-        <div>
-          <h1 class="name">${esc(d.handle)}</h1>
-          <p class="kname">${esc(t(d.name))}</p>
-          <p class="line">${esc(t(d.tagline))}<span class="cursor" aria-hidden="true"></span></p>
-          ${d.copyright ? `<p class="copy">${esc(d.copyright)}</p>` : ""}
-        </div>
-      </div>
-      <a class="scroll" href="#overview">${esc(ui.scroll)}</a>
-    </section>`;
-
-    // ── stats + lead
     const cves = [...items, ...(d.bounties || [])].filter((f) => /^CVE-/.test(f.id)).length;
     const stats = [
       [cves, ui.stats.cve, true],
@@ -223,20 +210,31 @@
       [(d.bounties || []).length + (r.pending_rewarded || 0), ui.stats.bounty],
       [r.pending || 0, ui.stats.pending],
     ];
-    const overview = `<div class="wrap" id="overview">
-      <div class="stats reveal">${stats
+    const overview = `<div id="overview">
+      <div class="stats">${stats
         .map(([n, l, a]) => `<div><div class="n${a ? " accent" : ""}">${esc(n)}</div><div class="l">${esc(l)}</div></div>`)
         .join("")}</div>
-      ${(t(d.about) || []).length ? `<div class="lead reveal">${t(d.about).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+      ${(t(d.about) || []).length ? `<div class="lead">${t(d.about).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
     </div>`;
+
+    const home = `<section class="home wrap" id="home">
+      <div class="portrait"><img class="metal" src="assets/grayom-metal.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
+      <div class="identity">
+        <h1>${esc(d.handle)}</h1>
+        <div class="role"><strong>${esc(t(d.name))}</strong><span>${esc(t(d.tagline))}</span></div>
+        <div class="social">${(d.contact?.links || [])
+          .map((l) => ext(l.url, (ICONS[l.icon] || "") + esc(t(l.label)) + '<span aria-hidden="true">↗</span>'))
+          .join("")}</div>
+        ${overview}
+      </div>
+    </section>`;
 
     // ── research
     const feat = [...items, ...(d.bounties || [])].filter((f) => f.featured).sort((a, b) => (a.featured.order ?? 99) - (b.featured.order ?? 99));
     const featHtml = feat.length
-      ? `<div class="sub reveal">${esc(ui.featured)}</div><div class="feat">${feat
+      ? `<div class="feat">${feat
           .map(
-            (f) => `<article class="card reveal">
-              <div class="term" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="path">~/research/${esc(f.target.split("/")[1] || f.target)}</span></div>
+            (f) => `<article class="card">
               <div class="top">${ext(f.url, `${esc(f.id)} <span aria-hidden="true">↗</span>`)}${badges(f)}</div>
               <dl>
                 <div><dt>${ui.target}</dt><dd class="target">${esc(f.target)}${stars(f)}</dd></div>
@@ -262,8 +260,7 @@
           const e = lb[0];
           const top = Math.max(1, Math.ceil((e.rank / e.of) * 100));
           const pos = Math.max(2, 100 - ((e.rank - 1) / e.of) * 100);
-          return `<article class="card lb reveal">
-            <div class="term" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="path">~/leaderboard/${esc(e.platform.toLowerCase())}</span></div>
+          return `<article class="card lb">
             <div class="lb-body">
               <div class="lb-rank"><span class="hash">#</span><span class="n">${esc(e.rank)}</span></div>
               <div class="lb-meta">
@@ -278,10 +275,10 @@
           </article>`;
         })()
       : "";
-    const bountyHtml = (d.bounties || []).length ? `<div class="group reveal">${d.bounties.map(row).join("")}</div>` : "";
-    const table = `<div class="sub reveal">${esc(ui.all)}${r.stars_asof ? `<span class="asof">${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
+    const bountyHtml = (d.bounties || []).length ? `<div class="group">${d.bounties.map(row).join("")}</div>` : "";
+    const table = `<div class="sub">${r.stars_asof ? `<span class="asof">${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
       .map(
-        (g) => `<div class="group reveal"><h3>${esc(t(g.title))}</h3>${(g.items || [])
+        (g) => `<div class="group"><h3>${esc(t(g.title))}</h3>${(g.items || [])
           .map(
             row
           )
@@ -289,10 +286,19 @@
       )
       .join("")}</div>`;
 
+    const researchHtml = featHtml
+      ? `<div class="view-switch">
+           <button type="button" data-view="featured" aria-controls="featured" aria-pressed="true">${esc(ui.featured)}</button>
+           <button type="button" data-view="all" aria-controls="all" aria-pressed="false">${esc(ui.all)}</button>
+         </div>
+         <div id="featured">${featHtml}</div>
+         <div id="all" hidden>${table}</div>`
+      : table;
+
     // ── projects
     const projHtml = `<div class="grid">${projects
       .map(
-        (p, k) => `<a class="card proj reveal" href="${pageUrl(p.slug)}">
+        (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
           <div class="num">${String(k + 1).padStart(2, "0")}</div>
           <div class="h"><span>${esc(p.name)}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
@@ -303,14 +309,14 @@
 
     // ── experience
     const det = d.experience_detail;
-    const expHtml = `<div class="tl reveal">${(d.experience || [])
+    const expHtml = `<div class="tl">${(d.experience || [])
       .map(
         (e) => `<div class="item"><div><span class="org">${esc(t(e.org))}</span>${t(e.role) ? ` <span class="role">${esc(t(e.role))}</span>` : ""}</div><div class="period">${esc(
           t(e.period)
         )}</div></div>`
       )
       .join("")}</div>${
-      det ? `<p class="note reveal">${det.url ? ext(det.url, esc(t(det.label))) : esc(t(det.label))}</p>` : ""
+      det ? `<p class="note">${det.url ? ext(det.url, esc(t(det.label))) : esc(t(det.label))}</p>` : ""
     }`;
 
     // ── credentials: each block appears only when it has entries; the title follows what is shown
@@ -323,11 +329,10 @@
     const shown = blocks.map(([k]) => k);
     const credKeys = shown.includes("awards") ? shown.filter((k) => k !== "education") : shown;
     const credTitle = credKeys.map((k) => ui.short[k]).join(ui.join);
-    const credLabel = credKeys.map((k) => UI.en.short[k]).join(" & ");
     const credHtml = blocks.length
       ? `<div class="creds">${blocks
           .map(
-            ([k, list]) => `<div class="card reveal"><h3>${esc(ui[k])}</h3><ul>${list
+            ([k, list]) => `<div class="card"><h3>${esc(ui[k])}</h3><ul>${list
               .map((a) => `<li><span>${esc(t(a.title))}${a.detail ? ` <span class="yr">${esc(t(a.detail))}</span>` : ""}</span><span class="yr">${esc(a.year)}</span></li>`)
               .join("")}</ul></div>`
           )
@@ -337,14 +342,14 @@
     // ── contact
     const c = d.contact || {};
     const contactHtml = `<div class="contact">${
-      c.email ? `<a class="card reveal" href="mailto:${esc(c.email)}">${ICONS.mail}${esc(c.email)}</a>` : ""
+      c.email ? `<a class="card" href="mailto:${esc(c.email)}">${ICONS.mail}${esc(c.email)}</a>` : ""
     }${(c.links || [])
-      .map((l) => `<a class="card reveal" href="${esc(l.url)}" target="_blank" rel="noopener">${ICONS[l.icon] || ""}${esc(t(l.label))}</a>`)
+      .map((l) => `<a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">${ICONS[l.icon] || ""}${esc(t(l.label))}</a>`)
       .join("")}</div>`;
 
-    // Numbered sections; an empty one is skipped and the numbering closes up.
+    // Only display sections with published entries.
     const secs = [
-      ["research", ui.research, featHtml + table, items.length],
+      ["research", ui.research, researchHtml, items.length],
       ["bounties", ui.bounties, bountyHtml, (d.bounties || []).length],
       ["platforms", ui.platforms, lbHtml, lb.length],
       ["projects", ui.projects, projHtml, projects.length],
@@ -354,15 +359,15 @@
     ].filter((s) => s[3]);
     const body = secs
       .map(
-        ([id, title, html], i) =>
-          `<section class="sec" id="${id}">${head(i + 1, id === "credentials" ? credLabel : UI.en[id], title, secDesc(id))}<div class="body">${html}</div></section>`
+        ([id, title, html]) =>
+          `<section class="sec" id="${id}">${head(title, secDesc(id))}<div class="body">${html}</div></section>`
       )
       .join("");
 
     const navIds = ["home", ...["research", "projects", "experience", "contact"].filter((id) => secs.some((s) => s[0] === id))];
     const nav = navHtml(navIds, false);
 
-    root.innerHTML = `${nav}${home}${overview}<main class="wrap">${body}
+    root.innerHTML = `${nav}${home}<main class="wrap">${body}
       <footer><span>${esc(d.copyright || "")}</span><span>${esc(ui.updated)} ${esc(d.updated)}</span></footer></main>`;
     markActive();
   }
@@ -399,63 +404,12 @@
     { passive: true }
   );
 
-  // ── fade-in on scroll; reduced motion is handled in CSS
-  function reveal(animate) {
-    const els = [...root.querySelectorAll(".reveal")];
-    if (!animate || !("IntersectionObserver" in window)) {
-      els.forEach((el) => {
-        el.style.animation = "none"; // already-read content shows at once
-        el.classList.add("in");
-      });
-      return;
+  function showResearch(view) {
+    for (const button of root.querySelectorAll(".view-switch button")) {
+      const selected = button.dataset.view === view;
+      button.setAttribute("aria-pressed", String(selected));
+      document.getElementById(button.dataset.view).hidden = !selected;
     }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("in");
-            io.unobserve(e.target);
-          }
-        }),
-      { rootMargin: "0px 0px -8% 0px" }
-    );
-    els.forEach((el) => {
-      const sibs = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
-      el.style.setProperty("--d", `${Math.min(sibs.indexOf(el), 5) * 80}ms`);
-      io.observe(el);
-    });
-    countUp();
-  }
-
-  // Stats count up from 0 the first time they come into view.
-  function countUp() {
-    const nums = [...root.querySelectorAll(".stats .n")];
-    if (!nums.length || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      nums.forEach((el) => {
-        const end = parseInt(el.textContent, 10);
-        if (!end) return;
-        const start = performance.now();
-        const step = (now) => {
-          const k = Math.min((now - start) / 900, 1);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
-          if (k < 1) requestAnimationFrame(step);
-        };
-        el.textContent = "0";
-        requestAnimationFrame(step);
-      });
-    }, { threshold: 0.4 });
-    io.observe(nums[0].closest(".stats"));
-  }
-
-  // Home parallax: the logo and the glow behind it move slower than the page.
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduceMotion) {
-    window.addEventListener("scroll", () => {
-      document.documentElement.style.setProperty("--sy", String(Math.min(window.scrollY, 1200)));
-    }, { passive: true });
   }
 
   function setLang(next) {
@@ -467,15 +421,18 @@
     const url = new URL(location.href);
     url.searchParams.set("lang", lang);
     history.replaceState(null, "", url);
+    const view = root.querySelector('.view-switch [aria-pressed="true"]')?.dataset.view;
     render();
-    reveal(false); // already-read content should not fade in again
+    if (view) showResearch(view);
     const btn = root.querySelector(`.pill .lang button[data-lang="${lang}"]`);
-    if (btn) btn.focus();
+    if (btn) btn.focus({ preventScroll: true });
   }
 
   root.addEventListener("click", (e) => {
     const btn = e.target.closest(".pill .lang button");
     if (btn) setLang(btn.dataset.lang);
+    const view = e.target.closest(".view-switch button");
+    if (view) showResearch(view.dataset.view);
   });
 
   document.documentElement.lang = lang;
@@ -487,7 +444,6 @@
     .then((d) => {
       data = d;
       render();
-      reveal(true);
       // Arriving with #section in the URL: land there once content exists.
       if (location.hash) {
         const el = document.getElementById(location.hash.slice(1));
