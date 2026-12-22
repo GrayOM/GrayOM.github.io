@@ -97,10 +97,19 @@
     const label = date ? UI[lang].starsAsOf(date) : "GitHub stars";
     return `<span class="stars" role="img" aria-label="${esc(label)} · ${esc(f.stars)}" title="${esc(label)}">${starIcon}${esc(f.stars)}</span>`;
   };
-  const badges = (f) =>
-    `<span class="badges">${f.severity ? `<span class="badge ${esc(f.severity.toLowerCase())}">${esc(f.severity)}</span>` : ""}${
-      f.cvss ? `<span class="badge">${esc(f.cvss)}</span>` : ""
-    }${f.bounty ? `<span class="badge bounty">${esc(UI[lang].bounty)}</span>` : ""}</span>`;
+  // Keep the reported rating independent of the score. Some records omit the CVSS version.
+  const levels = new Map([["critical", 4], ["high", 3], ["medium", 2], ["moderate", 2], ["low", 1]]);
+  function badges(f) {
+    const level = levels.get(f.severity?.toLowerCase()) || 0;
+    const meter = level ? `<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : "";
+    const severity = f.severity ? `<span class="severity">${meter}${esc(f.severity)}</span>` : "";
+    const parts = /^(CVSS(?:\s+v?\d+\.\d+)?)\s+(\d+(?:\.\d+)?)$/i.exec(f.cvss || "");
+    const score = parts ? `${esc(parts[1])} <strong>${esc(parts[2])}</strong>` : esc(f.cvss ?? "");
+    const cvss = score ? `<span class="cvss">${score}</span>` : "";
+    const rating = severity || cvss ? `<span class="rating" data-level="${level}">${severity}${cvss}</span>` : "";
+    const bounty = f.bounty ? `<span class="badge bounty">${esc(UI[lang].bounty)}</span>` : "";
+    return `<span class="badges">${rating}${bounty}</span>`;
+  }
 
   const head = (title, desc) =>
     `<div class="heading"><h2>${esc(title)}</h2>${desc ? `<p class="desc">${esc(desc)}</p>` : ""}</div>`;

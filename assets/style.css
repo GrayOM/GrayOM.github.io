@@ -297,10 +297,49 @@ html[lang=en] .stats .l { text-wrap: balance; }
   letter-spacing: -.015em;
   color: var(--muted);
 }
-.badge.high { color: #f9a38b; }
-.badge.critical { color: #ff977c; }
-.badge.low,.badge.bounty,.badge.top { color: var(--mint); }
-.badge.medium,.badge.moderate { color: #edc47e; }
+.badge.bounty,.badge.top { color: var(--mint); }
+.rating {
+  --tone: 195 206 206;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  color: rgb(var(--tone));
+  background: linear-gradient(110deg, rgb(var(--tone) / .13), rgb(var(--tone) / .035));
+  border: 1px solid rgb(var(--tone) / .32);
+  border-radius: 7px;
+  padding: 6px 0;
+  font: 700 .875rem/1.2 Manrope,var(--sans);
+  letter-spacing: 0;
+  transition: border-color .2s;
+}
+.rating[data-level="4"] { --tone: 255 119 138; }
+.rating[data-level="3"] { --tone: 255 161 104; }
+.rating[data-level="2"] { --tone: 240 210 118; }
+.rating[data-level="1"] { --tone: 120 197 255; }
+:is(.feat .card,.row):is(:hover,:focus-within) .rating { border-color: rgb(var(--tone) / .58); }
+.severity,.cvss {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.severity + .cvss { border-left: 1px solid rgb(var(--tone) / .3); }
+.cvss { font: .75rem/1.35 var(--mono); color: #c3cbca; }
+.cvss strong {
+  color: rgb(var(--tone));
+  font: 700 1.0625rem/1.05 Manrope,var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.meter { display: inline-flex; gap: 2px; align-items: flex-end; }
+.meter i { width: 3px; height: 5px; background: currentColor; border-radius: 1px; }
+.meter i:nth-child(2) { height: 8px; }
+.meter i:nth-child(3) { height: 11px; }
+.meter i:nth-child(4) { height: 14px; }
+[data-level="1"] .meter i:nth-child(n+2),
+[data-level="2"] .meter i:nth-child(n+3),
+[data-level="3"] .meter i:last-child { opacity: .22; }
 dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -378,9 +417,8 @@ dd,.what,.row,.proj p,.detail .dsec {
 }
 .finding a:hover,.lb-links a,.lb-hist a,.btn { color: var(--mint); }
 .row .badges {
-  max-width: 195px;
+  max-width: 16rem;
   justify-content: flex-end;
-  padding-top: 3px;
 }
 .lb-rank {
   font: 700 58px Manrope;
@@ -643,7 +681,7 @@ footer {
   .view-switch { gap: 16px; font-size: .9375rem; }
   .feat .card,.row,.dsec { display: block; }
   .feat .card { padding: 26px 0; }
-  .feat .top { margin-bottom: 12px; gap: 5px 16px; }
+  .feat .top { margin-bottom: 15px; gap: 9px 16px; }
   .badge,.tag,.asof { font-size: .8125rem; }
   .target,.repo { gap: 6px 9px; }
   .stars,.target .stars { padding: 3px 7px; font-size: .875rem; }
