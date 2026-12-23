@@ -136,19 +136,19 @@
   function sefirotMap(projects) {
     // Trace roots in the original 1672 × 941 artwork. Keep links in the same coordinate space.
     const stars = [
-      ["oss-lab", "OSS", 245, 837, "M246 793 C277 704 338 756 436 693 S583 687 681 644 Q800 606 836 421"],
-      ["valefor", "Valefor", 560, 848, "M560 811 C553 725 540 742 657 693 S781 665 815 568 Q850 511 836 421"],
-      ["mobile", "Mobile", 838, 855, "M838 820 C878 718 788 742 838 672 S872 528 836 421"],
-      ["cs-finder", "CS", 1124, 851, "M1124 812 C1120 775 1180 717 1062 687 S929 667 898 583 Q843 510 836 421"],
-      ["leviathan", "Leviathan", 1426, 838, "M1425 797 C1405 704 1356 756 1252 688 S1149 684 998 632 Q890 577 836 421"]
+      ["oss-lab", 245, 837, "M246 793 C277 704 338 756 436 693 S583 687 681 644 Q800 606 836 421"],
+      ["valefor", 560, 848, "M560 811 C553 725 540 742 657 693 S781 665 815 568 Q850 511 836 421"],
+      ["mobile", 838, 855, "M838 820 C878 718 788 742 838 672 S872 528 836 421"],
+      ["cs-finder", 1124, 851, "M1124 812 C1120 775 1180 717 1062 687 S929 667 898 583 Q843 510 836 421"],
+      ["leviathan", 1426, 838, "M1425 797 C1405 704 1356 756 1252 688 S1149 684 998 632 Q890 577 836 421"]
     ];
     const title = lang === "ko" ? "세계수의 별자리에서 프로젝트 열기" : "Explore projects through the World Tree";
-    const links = stars.map(([slug, label, x, y, path]) => {
+    const links = stars.map(([slug, x, y, path]) => {
       const project = projects.find((item) => item.slug === slug);
       if (!project) return "";
-      return `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${esc(project.name)}"
+      return `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${esc(t(project.name))}"
         style="left:${100 * x / 1672}%;top:${100 * y / 941}%">
-        <span class="tree-name">${esc(label)}</span>
+        <span class="tree-name">${esc(t(project.name))}</span>
       </a>
       <svg class="tree-path" viewBox="0 0 1672 941" aria-hidden="true"><path d="${path}"/></svg>`;
     }).join("");
@@ -164,7 +164,7 @@
     const p = list[i];
     const pad = (n) => String(n).padStart(2, "0");
     document.documentElement.lang = lang;
-    document.title = `${p.name} · ${d.handle}`;
+    document.title = `${t(p.name)} · ${d.handle}`;
     const links = (p.links || []).map((l) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(t(l.label))} ↗</a>`).join("");
     const block = (label, html) => (html ? `<section class="dsec"><h2 class="sub">${esc(label)}</h2>${html}</section>` : "");
     const why = (t(p.why) || []).map((x) => `<p>${esc(x)}</p>`).join("");
@@ -179,15 +179,15 @@
     const principles = (t(p.principles) || []).length ? `<ul class="principles">${t(p.principles).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
     const prev = list[i - 1], next = list[i + 1];
     const pager = `<div class="pager">${
-      prev ? `<a class="card" href="${pageUrl(prev.slug)}"><span class="l"><span aria-hidden="true">←</span> ${esc(ui.prev)}</span>${esc(prev.name)}</a>` : "<span></span>"
-    }${next ? `<a class="card next" href="${pageUrl(next.slug)}"><span class="l">${esc(ui.next)} <span aria-hidden="true">→</span></span>${esc(next.name)}</a>` : "<span></span>"}</div>`;
+      prev ? `<a class="card" href="${pageUrl(prev.slug)}"><span class="l"><span aria-hidden="true">←</span> ${esc(ui.prev)}</span>${esc(t(prev.name))}</a>` : "<span></span>"
+    }${next ? `<a class="card next" href="${pageUrl(next.slug)}"><span class="l">${esc(ui.next)} <span aria-hidden="true">→</span></span>${esc(t(next.name))}</a>` : "<span></span>"}</div>`;
 
     root.innerHTML = `${navHtml(["home", "research", "projects", "experience", "contact"], true)}
       <main class="wrap detail">
         <a class="back" href="${pageUrl("", "projects")}">${esc(ui.back)}</a>
         <header class="dhead">
           <div class="label">PROJECT ${pad(i + 1)} / ${pad(list.length)}</div>
-          <h1>${esc(p.name)}</h1>
+          <h1>${esc(t(p.name))}</h1>
           <p class="lede">${esc(t(p.summary))}</p>
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
           ${links ? `<div class="btns">${links}</div>` : ""}
@@ -321,7 +321,7 @@
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
           <div class="num">${String(k + 1).padStart(2, "0")}</div>
-          <div class="h"><span>${esc(p.name)}</span><span class="arr" aria-hidden="true">→</span></div>
+          <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
         </a>`
