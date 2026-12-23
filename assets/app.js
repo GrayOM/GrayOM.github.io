@@ -30,7 +30,17 @@
       home: "홈", research: "연구", projects: "프로젝트", experience: "경력", contact: "연락처",
       awards: "수상", certs: "자격증", education: "학력",
       short: { awards: "수상", certs: "자격", education: "학력" }, join: "·",
-      featured: "대표 사례", all: "전체 목록", starsAsOf: (d) => `GitHub star 수, ${d} 기준`, target: "TARGET", vector: "VECTOR", impact: "IMPACT",
+      featured: "대표 사례", all: "전체 목록", starsAsOf: (d) => `GitHub star 수, ${d} 기준`, target: "TARGET", vector: "공격 경로", impact: "영향",
+      featuredCopy: {
+        "CVE-2026-158521": {
+          vector: "로그인 없이 악의적으로 조작된 데이터를 서버에 전송",
+          impact: "서버에서 임의의 코드를 실행할 수 있어 웹사이트 장악 가능",
+        },
+        "CVE-2026-123800": {
+          vector: "하나의 서비스에 발급된 API 키로 전체 인증 시스템의 접근 설정을 변경",
+          impact: "동일한 인증 시스템을 사용하는 다른 서비스까지 장악 가능",
+        },
+      },
       credited: "크레딧", writeup: "분석 글", updated: "최종 수정", scroll: "스크롤 ↓",
       stats: { cve: "CVE", credited: "크레딧", bounty: "버그바운티", pending: "공개 대기" },
       bounties: "버그바운티",
@@ -300,8 +310,8 @@
               <div class="top">${ext(f.url, `${esc(f.id)} <span aria-hidden="true">↗</span>`)}${badges(f)}</div>
               <dl>
                 <div><dt>${ui.target}</dt><dd class="target"><span>${esc(f.target)}</span>${stars(f)}</dd></div>
-                <div><dt>${esc(t(f.featured.contextLabel) || ui.vector)}</dt><dd>${esc(t(f.featured.vector))}</dd></div>
-                <div><dt>${ui.impact}</dt><dd>${esc(t(f.featured.impact))}</dd></div>
+                <div><dt>${esc(t(f.featured.contextLabel) || ui.vector)}</dt><dd>${esc(ui.featuredCopy?.[f.id]?.vector ?? t(f.featured.vector))}</dd></div>
+                <div><dt>${ui.impact}</dt><dd>${esc(ui.featuredCopy?.[f.id]?.impact ?? t(f.featured.impact))}</dd></div>
               </dl>
             </article>`
           )
