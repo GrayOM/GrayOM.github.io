@@ -16,8 +16,6 @@
       bounties: "Bug Bounty",
       platforms: "Platforms",
       lbRank: "Monthly rank",
-      lbTop: (p) => `Top ${p}%`,
-      lbOf: (n) => `of ${n} researchers`,
       lbBoard: "Leaderboard",
       lbProfile: "Profile",
       lbMonth: (y, m) => new Date(y, m - 1).toLocaleString("en", { month: "short", year: "numeric" }),
@@ -38,8 +36,6 @@
       bounties: "버그바운티",
       platforms: "플랫폼",
       lbRank: "월간 순위",
-      lbTop: (p) => `상위 ${p}%`,
-      lbOf: (n) => `전체 ${n}명 중`,
       lbBoard: "리더보드",
       lbProfile: "프로필",
       lbMonth: (y, m) => `${y}년 ${m}월`,
@@ -224,6 +220,28 @@
     for (const a of root.querySelectorAll(".pill .links a")) a.classList.toggle("on", a.dataset.id === "projects");
   }
 
+  // The scale runs from first place on the left to last place on the right.
+  function rankScale(rank, total, position) {
+    const label = (n) => lang === "ko" ? n + "위" : "#" + n;
+    const ticks = Array.from({ length: total }, (_, i) => {
+      if (i + 1 === rank) return ""; // The glowing marker is the tick for this rank.
+      const tall = i % 10 === 0 || i === total - 1;
+      const x = (900 * i / (total - 1)).toFixed(2);
+      return `<path class="${i < rank ? "ahead" : "rest"}" d="M${x} 57v-${tall ? 33 : 19}"/>`;
+    }).join("");
+    return `<div class="lb-scale" aria-hidden="true" style="--position:${(position * 100).toFixed(4)}%">
+      <div class="lb-ruler">
+        <svg viewBox="0 0 900 57" preserveAspectRatio="none">${ticks}</svg>
+        <span class="lb-pin"></span>
+      </div>
+      <div class="lb-axis">
+        ${position > .06 ? `<span class="lb-first${position < .15 ? " lb-edge" : ""}">${label(1)}</span>` : ""}
+        <strong>${label(rank)}</strong>
+        ${position < .92 ? `<span class="lb-last${position > .82 ? " lb-edge" : ""}">${label(total)}</span>` : ""}
+      </div>
+    </div>`;
+  }
+
   function render() {
     const d = data;
     {
@@ -294,24 +312,29 @@
               ${badges(f)}
             </div>`;
     // Monthly leaderboard rank: newest month large, earlier months as a short list. Each links to the official board.
-    const lb = [...(d.leaderboard || [])].sort((a, b) => b.month.localeCompare(a.month));
+    const lb = (d.leaderboard || [])
+      .filter(({ rank, of }) => Number.isInteger(rank) && Number.isInteger(of) && rank > 0 && rank <= of)
+      .sort((a, b) => b.month.localeCompare(a.month));
     const month = (e) => ui.lbMonth(...e.month.split("-").map(Number));
     const lbHtml = lb.length
       ? (() => {
           const e = lb[0];
-          const top = Math.max(1, Math.ceil((e.rank / e.of) * 100));
-          const pos = Math.max(2, 100 - ((e.rank - 1) / e.of) * 100);
+          const top = Number((100 * e.rank / e.of).toFixed(1));
+          const place = lang === "ko" ? `${e.of}명 중 ${e.rank}위` : `Rank ${e.rank} of ${e.of}`;
+          const pos = (e.rank - 1) / Math.max(1, e.of - 1);
           return `<article class="card lb">
+            <header class="lb-head">
+              <div class="lb-p"><strong>${esc(e.platform)}</strong><span>${esc(t(e.program))}</span></div>
+              <div class="lb-k">${esc(month(e))} ${esc(ui.lbRank)}</div>
+            </header>
             <div class="lb-body">
-              <div class="lb-rank"><span class="hash">#</span><span class="n">${esc(e.rank)}</span></div>
-              <div class="lb-meta">
-                <div class="lb-k">${esc(ui.lbRank)} · ${esc(month(e))}</div>
-                <div class="lb-p">${esc(e.platform)} <span class="what">${esc(t(e.program))}</span></div>
-                <div class="lb-of">${esc(ui.lbOf(e.of))} <span class="badge top">${esc(ui.lbTop(top))}</span></div>
-              </div>
+              <div class="lb-rank" role="img" aria-label="${esc(place)}"><span class="hash">#</span>${esc(e.rank)}<span class="lb-of">/ ${esc(e.of)}</span></div>
+              <strong class="lb-top">TOP ${top || "&lt;0.1"}%</strong>
             </div>
-            <div class="lb-bar" role="img" aria-label="${esc(`#${e.rank} / ${e.of}`)}"><span style="width:${pos.toFixed(1)}%"></span></div>
-            <div class="lb-links">${ext(e.url, `${esc(ui.lbBoard)} <span aria-hidden="true">↗</span>`)}${e.profile ? ext(e.profile, `${esc(ui.lbProfile)} <span aria-hidden="true">↗</span>`) : ""}</div>
+            <div class="lb-chart${pos > .29 && pos < .71 ? " lb-stacked" : ""}">
+              ${rankScale(e.rank, e.of, pos)}
+              <div class="lb-links">${ext(e.url, `${esc(ui.lbBoard)} <span aria-hidden="true">↗</span>`)}${e.profile ? ext(e.profile, `${esc(ui.lbProfile)} <span aria-hidden="true">↗</span>`) : ""}</div>
+            </div>
             ${lb.length > 1 ? `<ul class="lb-hist">${lb.slice(1).map((h) => `<li>${ext(h.url, `${esc(month(h))} · #${esc(h.rank)}`)}</li>`).join("")}</ul>` : ""}
           </article>`;
         })()
