@@ -150,6 +150,23 @@
     { slug: "leviathan", name: "Leviathan", x: 1499, y: 840, path: "M1499 795 C1490 701 1391 738 1300 679 S1188 679 1111 670 Q962 660 836 421" }
   ];
 
+  // Follow the six roots in the home card artwork. Illustrative, not telemetry.
+  function collectionFlow() {
+    const roots = [
+      "M81 398 C82 343 170 375 220 343 S285 349 340 293 Q401 260 418 211",
+      "M217 403 C216 334 290 371 324 337 S407 338 418 211",
+      "M350 403 C330 343 409 363 409 314 S388 256 418 211",
+      "M482 400 C493 341 437 380 447 323 S395 287 418 211",
+      "M617 395 C618 335 529 385 479 309 S396 296 418 211",
+      "M749 402 C750 338 683 376 638 335 S559 373 480 302 Q449 280 418 211"
+    ];
+    return `<svg class="collection-flow" viewBox="0 0 835 470" aria-hidden="true" focusable="false">
+      <radialGradient id="collection-light"><stop stop-color="#fff8dc"/><stop offset=".28" stop-color="#ffba54" stop-opacity=".64"/><stop offset="1" stop-color="#ffac44" stop-opacity="0"/></radialGradient>
+      ${roots.map((d,i) => `<path d="${d}" pathLength="100" style="animation-delay:-${[2.5,.7,3.7,1.4,4.6,3.1][i]}s"/>`).join("")}
+      <circle cx="418" cy="211" r="32" fill="url(#collection-light)"/>
+    </svg>`;
+  }
+
   function projectHint(slug) {
     const star = constellations.find((item) => item.slug === slug);
     if (!star) return "";
@@ -377,8 +394,8 @@
     const projHtml = `<div class="grid">${projects
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
-          ${projectHint(p.slug)}
-          <div class="num">${String(k + 1).padStart(2, "0")}</div>
+          ${p.slug === "sefirot" ? collectionFlow() : projectHint(p.slug)}
+          <div class="num">${String(k + 1).padStart(2, "0")}${p.slug === "sefirot" ? `<span class="collection-status">${lang === "ko" ? "하위 프로젝트 데이터 수집 중" : "Collecting data from sub-projects"}</span>` : ""}</div>
           <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}

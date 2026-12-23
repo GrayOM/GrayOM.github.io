@@ -590,25 +590,58 @@ dd,.what,.row,.proj p,.detail .dsec {
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  min-height: clamp(250px,26vw,350px);
+  min-height: clamp(250px,29vw,405px);
   isolation: isolate;
   overflow: hidden;
 }
-.lead-tree::before {
-  content: "";
+.collection-flow {
   position: absolute;
-  inset: 0;
+  right: 0;
+  top: 50%;
+  width: 58%;
+  transform: translateY(-50%);
   z-index: -1;
-  background:
-    linear-gradient(90deg,var(--bg) 35%,transparent 72%),
-    linear-gradient(transparent 80%, #020f1d99 87%, #020f1d99 95%, transparent) right center / 58% auto no-repeat,
-    url("sefirot.webp?v=40") right center / 58% auto no-repeat;
-  transform-origin: 72% 50%;
-  transition: transform .65s var(--ease);
+  pointer-events: none;
+  background: url("sefirot.webp?v=40") center / cover;
+  mask-image: linear-gradient(90deg, transparent, #000 26%, #000 94%, transparent);
 }
-@media (hover:hover) {
-  .lead-tree:hover::before { transform: scale(1.035); }
+.collection-flow path {
+  fill: none;
+  stroke: #c2fff0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 4 100;
+  filter: drop-shadow(0 0 4px #64efce);
 }
+.collection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-2);
+  font: 600 .875rem/1.3 var(--sans);
+  color: var(--mint);
+}
+.collection-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collection-flow path { animation: gather 5s linear infinite; }
+  .collection-flow circle { animation: receive 2s ease-in-out infinite alternate; }
+  .collection-status::before { animation: beacon 2.4s infinite; }
+}
+@keyframes gather {
+  from { stroke-dashoffset: 4; opacity: 0; }
+  12%,85% { opacity: 1; }
+  to { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes receive { from { opacity: .35; } to { opacity: 1; } }
+@keyframes beacon { from { box-shadow: 0 0 0 0 #8ce6c585; } to { box-shadow: 0 0 0 7px transparent; } }
 .lead-tree p {
   max-width: 43%;
 }
@@ -726,7 +759,7 @@ footer {
   .identity { width: 58%; }
   .portrait { width: 65%; }
   .stats { gap: 20px; }
-  .lead-tree { min-height: 230px; }
+  .lead-tree { min-height: max(250px,29vw); }
   .row { grid-template-columns: var(--rail) 1fr; }
   .row .badges { grid-column: 2; justify-content: start; max-width: none; }
   .proj:not(.lead-tree) { grid-template-columns: 5% 34% 1fr; }
@@ -800,12 +833,13 @@ footer {
   .lb-pin { width: 2px; }
   .lb .lb-links { font-size: .9375rem; }
   .proj:not(.lead-tree) { grid-template-columns: 28px 1fr; padding: 24px 30px 24px 0; gap: 8px; }
-  .lead-tree { padding: 39vw 0 28px; gap: 8px; }
-  .lead-tree::before {
-    background-image: linear-gradient(transparent,var(--bg) 98%),url("sefirot.webp?v=40");
-    background-size: 100% 50vw;
-    background-position: center top;
-    background-repeat: no-repeat;
+  .lead-tree { padding: 0 0 28px; gap: 8px; }
+  .collection-flow {
+    position: static;
+    width: 100%;
+    transform: none;
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    margin-bottom: 10px;
   }
   .lead-tree .h { font-size: 2rem; }
   .lead-tree p { max-width: none; }
@@ -882,7 +916,7 @@ footer {
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition: none !important; }
-  .proj:is(:hover,:focus-visible) .arr,.lead-tree:hover::before { transform: none; }
+  .proj:is(:hover,:focus-visible) .arr { transform: none; }
 }
 
 
