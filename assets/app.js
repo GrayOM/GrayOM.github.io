@@ -97,7 +97,12 @@
     <path fill="#ffebad" d="M12 2.9V13L2 10.2l6.9-1Z"/>
     <path fill="#e79c30" d="M12 13l6.1 8.9-6.1-3.2-6.1 3.2Z"/>
   `);
-  const stars = (f) => {
+  const usageBadge = (f) => {
+    if (f.activeInstalls) {
+      const label = lang === "ko" ? "활성 설치" : "Active installs";
+      const source = "WordPress.org · " + f.installsAsOf;
+      return `<span class="stars installs" title="${esc(source)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>${label} ${esc(f.activeInstalls)}</span>`;
+    }
     if (f.stars == null || f.stars === "") return "";
     const date = data.research?.stars_asof;
     const label = date ? UI[lang].starsAsOf(date) : "GitHub stars";
@@ -326,7 +331,7 @@
             (f) => `<article class="card">
               <div class="top">${ext(f.url, `${esc(f.id)} <span aria-hidden="true">↗</span>`)}${badges(f)}</div>
               <dl>
-                <div><dt>${ui.target}</dt><dd class="target"><span>${esc(f.target)}</span>${stars(f)}</dd></div>
+                <div><dt>${ui.target}</dt><dd class="target"><span>${esc(f.target)}</span>${usageBadge(f)}</dd></div>
                 <div><dt>${esc(t(f.featured.contextLabel) || ui.vector)}</dt><dd>${esc(ui.featuredCopy?.[f.id]?.vector ?? t(f.featured.vector))}</dd></div>
                 <div><dt>${ui.impact}</dt><dd>${esc(ui.featuredCopy?.[f.id]?.impact ?? t(f.featured.impact))}</dd></div>
               </dl>
@@ -336,7 +341,7 @@
       : "";
     const row = (f) => `<div class="row">
               <div class="id">${ext(f.url, `${esc(f.id === "Credited" ? ui.credited : f.id)}${f.url ? ' <span aria-hidden="true">↗</span>' : ""}`)}</div>
-              <div class="finding"><span class="repo"><span>${esc(f.target)}</span>${stars(f)}</span><span class="what">${esc(t(f.summary))}</span>${
+              <div class="finding"><span class="repo"><span>${esc(f.target)}</span>${usageBadge(f)}</span><span class="what">${esc(t(f.summary))}</span>${
                 (f.refs || []).map((x) => ` ${ext(x.url, `${esc(t(x.label))} <span aria-hidden="true">↗</span>`)}`).join("")}${f.writeup ? ` ${ext(f.writeup, esc(ui.writeup))}` : ""
               }</div>
               ${badges(f)}

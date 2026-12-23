@@ -6,6 +6,8 @@
         "id": "CVE-2026-158521",
         "severity": "Critical",
         "cvss": "CVSS 9.8",
+        "activeInstalls": "40,000+",
+        "installsAsOf": "2026-12-23",
         "target": "Easy Digital Downloads (WordPress plugin)",
         "summary": {
           "ko": "3.7.3 이하에서 인증 없이 PHP 객체 주입으로 원격 코드 실행 가능 · 3.7.3.1에서 수정 · 패치 우선순위 High · Patchstack 크레딧 GrayOM",
