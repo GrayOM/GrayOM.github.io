@@ -261,12 +261,15 @@
     if (meta && d.description) meta.setAttribute("content", t(d.description));
 
     // ── home
+    // Pending assignments count toward assigned IDs, not published credits.
+    const pendingCves = d.assignments || [];
+    const assigned = pendingCves.reduce((sum, entry) => sum + entry.count, 0);
     const cves = [...items, ...(d.bounties || [])].filter((f) => /^CVE-/.test(f.id)).length;
     const stats = [
-      [cves, ui.stats.cve, true],
+      [cves + assigned, ui.stats.cve, true],
       [items.length, ui.stats.credited],
       [(d.bounties || []).length + (r.pending_rewarded || 0), ui.stats.bounty],
-      [r.pending || 0, ui.stats.pending],
+      [(r.pending || 0) + assigned, ui.stats.pending],
     ];
     const overview = `<div id="overview">
       <div class="stats">${stats
@@ -340,6 +343,11 @@
         })()
       : "";
     const bountyHtml = (d.bounties || []).length ? `<div class="group">${d.bounties.map(row).join("")}</div>` : "";
+    const pendingGroup = assigned ? `<div class="group"><h3>${esc(ui.stats.pending)}</h3>
+      ${pendingCves.map(({ source, count }) => {
+        const label = lang === "ko" ? `CVE 번호 ${count}건 배정` : `${count} CVE ID${count === 1 ? "" : "s"} assigned`;
+        return `<div class="row"><div class="id">${esc(source)}</div><div class="repo">${esc(label)}</div></div>`;
+      }).join("")}</div>` : "";
     const table = `<div class="sub">${r.stars_asof ? `<span class="asof">${starIcon}${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
       .map(
         (g) => `<div class="group"><h3>${esc(t(g.title))}</h3>${(g.items || [])
@@ -348,7 +356,7 @@
           )
           .join("")}</div>`
       )
-      .join("")}</div>`;
+      .join("")}${pendingGroup}</div>`;
 
     const viewSwitch = featHtml
       ? `<div class="view-switch" role="group" aria-label="${esc(ui.research)}">
@@ -745,13 +753,19 @@
   });
 
   document.documentElement.lang = lang;
-  fetch("data/profile.json", { cache: "no-cache" })
-    .then((r) => {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    })
-    .then((d) => {
-      data = d;
+  async function loadJSON(path) {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error(response.status);
+    return response.json();
+  }
+
+  Promise.all([
+    loadJSON("data/profile.json"),
+    // Only new assignments outside the existing pending total. Never store unpublished report details.
+    loadJSON("data/assignments.json").catch(() => []),
+  ])
+    .then(([profile, assignments]) => {
+      data = { ...profile, assignments };
       render();
       // Arriving with #section in the URL: land there once content exists.
       if (location.hash) {
