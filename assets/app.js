@@ -133,25 +133,36 @@
     </nav>`;
   }
 
+  // The map and the small project emblems share the same artwork coordinates.
+  const treeWidth = 1671, treeHeight = 941;
+  const constellations = [
+    { slug: "oss-lab", name: "윤도(輪圖)", x: 164, y: 842, path: "M164 797 C170 710 275 735 366 710 S464 637 541 658 S652 629 710 592 Q814 530 836 421" },
+    { slug: "valefor", name: "Valefor", x: 434, y: 846, path: "M434 805 C432 716 522 742 631 689 S755 650 782 602 Q850 510 836 421" },
+    { slug: "mobile", name: "Belphegor", x: 700, y: 850, path: "M700 805 C684 722 719 731 808 678 S875 530 836 421" },
+    { slug: "cs-finder", name: "Ose", x: 963, y: 846, path: "M963 802 C987 704 892 751 881 646 Q843 510 836 421" },
+    { slug: "belial", name: "Belial", x: 1236, y: 834, path: "M1236 776 C1226 693 1112 737 993 666 S932 525 836 421" },
+    { slug: "leviathan", name: "Leviathan", x: 1499, y: 840, path: "M1499 795 C1490 701 1391 738 1300 679 S1188 679 1111 670 Q962 660 836 421" }
+  ];
+
+  function projectHint(slug) {
+    const star = constellations.find((item) => item.slug === slug);
+    if (!star) return "";
+    // Frame the symbol in a 120px square. Background position uses the remaining image width/height.
+    const size = 120;
+    const x = 100 * (star.x - size / 2) / (treeWidth - size);
+    const y = 100 * (star.y - size / 2) / (treeHeight - size);
+    return `<span class="project-hint" aria-hidden="true" style="background-size:${100 * treeWidth / size}% auto;background-position:${x}% ${y}%"></span>`;
+  }
+
   function sefirotMap(projects) {
-    // Trace roots in the original 1671 × 941 artwork. Keep links in the same coordinate space.
-    const stars = [
-      ["oss-lab", 164, 842, "M164 797 C170 710 275 735 366 710 S464 637 541 658 S652 629 710 592 Q814 530 836 421"],
-      ["valefor", 434, 846, "M434 805 C432 716 522 742 631 689 S755 650 782 602 Q850 510 836 421"],
-      ["mobile", 700, 850, "M700 805 C684 722 719 731 808 678 S875 530 836 421"],
-      ["cs-finder", 963, 846, "M963 802 C987 704 892 751 881 646 Q843 510 836 421"],
-      ["belial", 1236, 834, "M1236 776 C1226 693 1112 737 993 666 S932 525 836 421"],
-      ["leviathan", 1499, 840, "M1499 795 C1490 701 1391 738 1300 679 S1188 679 1111 670 Q962 660 836 421"]
-    ];
     const title = lang === "ko" ? "세계수의 별자리에서 프로젝트 열기" : "Explore projects through the World Tree";
-    const belial = lang === "ko" ? "벨리알" : "Belial";
+    const belial = constellations.find((star) => star.slug === "belial").name;
     const api = lang === "ko" ? "API 진단" : "API security assessment";
-    const links = stars.map(([slug, x, y, path]) => {
+    const links = constellations.map(({ slug, name, x, y, path }, index) => {
       const project = projects.find((item) => item.slug === slug);
       if (!project && slug !== "belial") return "";
-      const name = project ? esc(t(project.name)) : belial;
       const label = `<span class="tree-name">${name}</span>`;
-      const pos = `left:${100 * x / 1671}%;top:${100 * y / 941}%`;
+      const pos = `left:${100 * x / treeWidth}%;top:${100 * y / treeHeight}%;--delay:${-1.47 * index}s`;
       const control = project
         ? `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${name}" style="${pos}">${label}</a>`
         : `<button class="tree-star" type="button" popovertarget="belial-info" aria-label="${name} · ${api}" style="${pos}">${label}</button>`;
@@ -330,6 +341,7 @@
     const projHtml = `<div class="grid">${projects
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
+          ${projectHint(p.slug)}
           <div class="num">${String(k + 1).padStart(2, "0")}</div>
           <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>

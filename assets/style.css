@@ -464,6 +464,29 @@ dd,.what,.row,.proj p,.detail .dsec {
   align-items: baseline;
   padding-right: 46px;
 }
+.project-hint {
+  position: absolute;
+  top: 50%;
+  right: 38px;
+  width: clamp(68px, 6.5vw, 88px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background-image: url("sefirot.webp?v=40");
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(closest-side, black 69%, transparent 100%);
+  filter: grayscale(1) contrast(1.18);
+  opacity: .18;
+  transition: opacity .5s ease;
+}
+.proj:is(:hover, :focus-visible) .project-hint { opacity: .34; }
+@media (min-width: 761px) {
+  .proj:has(.project-hint) :is(p, .tags) { padding-right: clamp(68px, 6.5vw, 88px); }
+}
+@media (max-width: 760px) {
+  .project-hint { width: 60px; right: 0; top: auto; bottom: 15px; transform: none; }
+  .proj:has(.project-hint) .tags { padding-right: 30px; }
+}
 .proj .num {
   font-size: .875rem;
   color: var(--muted);
@@ -509,7 +532,10 @@ dd,.what,.row,.proj p,.detail .dsec {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg,var(--bg) 35%,transparent 72%),url("sefirot.webp") right center / 58% auto no-repeat;
+  background:
+    linear-gradient(90deg,var(--bg) 35%,transparent 72%),
+    linear-gradient(transparent 80%, #020f1d99 87%, #020f1d99 95%, transparent) right center / 58% auto no-repeat,
+    url("sefirot.webp?v=40") right center / 58% auto no-repeat;
   transform-origin: 72% 50%;
   transition: transform .65s var(--ease);
 }
@@ -699,7 +725,7 @@ footer {
   .proj:not(.lead-tree) { grid-template-columns: 28px 1fr; padding: 24px 30px 24px 0; gap: 8px; }
   .lead-tree { padding: 39vw 0 28px; gap: 8px; }
   .lead-tree::before {
-    background-image: linear-gradient(transparent,var(--bg) 98%),url("sefirot.webp");
+    background-image: linear-gradient(transparent,var(--bg) 98%),url("sefirot.webp?v=40");
     background-size: 100% 50vw;
     background-position: center top;
     background-repeat: no-repeat;
@@ -801,7 +827,7 @@ footer {
 @keyframes sefirot-pulse { from { opacity: .15; } to { opacity: .9; } }
 .tree-path {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; fill: none; stroke: #ffe2ac; stroke-width: 2.6; stroke-linecap: round;
+  pointer-events: none; fill: none; stroke: #ffe2ac; stroke-width: 1.8; stroke-linecap: round;
   filter: drop-shadow(0 0 5px #ffb95c); opacity: 0; transition: opacity .3s;
 }
 .tree-star {
@@ -816,25 +842,38 @@ footer {
 #belial-info::backdrop { background: #02081299; }
 #belial-info p { color: #d7e3ef; margin: 6px 0 0; font-size: 1rem; }
 #belial-info button { position: absolute; top: 0; right: 0; width: 40px; height: 40px; }
-.tree-star::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(closest-side, #ffd79052, transparent);
-  opacity: 0; transition: opacity .25s;
+/* Dim only the six luminous seals. Scale with the artwork, independent of the hit area. */
+.tree-star::before, .tree-star::after {
+  content: ""; position: absolute; pointer-events: none;
+  width: 86%; aspect-ratio: 1; left: 50%; top: 50%; transform: translate(-50%, -50%);
 }
+.tree-star::before {
+  background: radial-gradient(closest-side, #020f1c 58%, transparent 94%);
+  opacity: .66;
+}
+.tree-star::after {
+  background: radial-gradient(closest-side, #ffe0ad91, #ffbd622e 27%, transparent 77%);
+  opacity: .36;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tree-star::before { animation: veil 3.6s ease-in-out var(--delay) infinite alternate; }
+  .tree-star::after { animation: gleam 3.6s ease-in-out var(--delay) infinite alternate; }
+}
+@keyframes veil { from { opacity: .73; } to { opacity: .53; } }
+@keyframes gleam { from { opacity: .12; } to { opacity: .64; } }
 .tree-name {
-  position: absolute; bottom: 97%; padding: 4px 11px; border: 1px solid #fbd59a66;
+  position: absolute; z-index: 1; white-space: nowrap; bottom: 97%; padding: 4px 11px; border: 1px solid #fbd59a66;
   background: #04101eee; border-radius: 6px; color: #ffe2ac; font: 500 .84rem var(--mono);
   pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s;
 }
 .tree-star:hover { text-decoration: none; }
 .tree-star:focus-visible { outline: 2px solid #ffda9d; outline-offset: -2px; }
-.tree-star:is(:hover, :focus-visible, :active) + .tree-path,
-.tree-star:is(:hover, :focus-visible, :active) .tree-name,
-.tree-star:is(:hover, :focus-visible, :active)::before { opacity: 1; transform: none; }
+.tree-star:is(:hover, :focus-visible, :active) + .tree-path { opacity: .52; }
+.tree-star:is(:hover, :focus-visible, :active) .tree-name { opacity: 1; transform: none; }
 @media (hover: none), (max-width: 700px) {
   .sefirot-map { margin-bottom: 42px; }
   .tree-name {
-    top: 100%; bottom: auto; transform: none; white-space: nowrap; opacity: 1; pointer-events: auto; padding: 4px 0;
+    top: 100%; bottom: auto; transform: none; opacity: 1; pointer-events: auto; padding: 4px 0;
     border: none; background: transparent; color: var(--fg-2);
     font: 500 clamp(9px, 2.6vw, 13px) var(--sans);
   }
@@ -842,5 +881,4 @@ footer {
 }
 @media (prefers-reduced-motion: reduce) {
   .tree-core { animation: none; opacity: .5; }
-  .tree-path, .tree-star::before, .tree-name { transition: none; }
 }

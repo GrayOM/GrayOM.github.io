@@ -371,7 +371,7 @@
     },
     {
       "slug": "oss-lab",
-      "name": { "ko": "윤도(輪圖)", "en": "Yundo" },
+      "name": "OSS Vulnerability Research Lab",
       "url": "",
       "links": [],
       "tags": [
@@ -611,7 +611,7 @@
     },
     {
       "slug": "mobile",
-      "name": { "ko": "벨페고르", "en": "Belphegor" },
+      "name": "Mobile Security Workbench",
       "url": "",
       "links": [],
       "tags": [
@@ -730,7 +730,7 @@
     },
     {
       "slug": "cs-finder",
-      "name": { "ko": "오세", "en": "Ose" },
+      "name": "CS Security Finder",
       "url": "",
       "links": [],
       "tags": [
