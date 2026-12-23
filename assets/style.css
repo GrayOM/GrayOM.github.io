@@ -613,13 +613,35 @@ dd,.what,.row,.proj p,.detail .dsec {
   stroke-dasharray: 4 100;
   filter: drop-shadow(0 0 4px #64efce);
 }
-.collection-stats { margin: 6px 0; }
+.collection-stats {
+  --spacing: clamp(12px, 2vw, 28px);
+  display: grid;
+  grid-template-columns: max-content minmax(max-content, 1fr);
+  gap: 12px var(--spacing);
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px 0;
+}
+@media (min-width: 761px) {
+  .collection-stats { max-width: 45%; }
+}
+.collection-metric + .collection-metric {
+  padding-left: var(--spacing);
+  border-left: 1px solid var(--line-2);
+}
 .collection-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.collection-metric {
   color: var(--fg-2);
   font-size: .875rem;
   line-height: 1.5;
 }
-.collection-meta time { color: var(--muted); font-size: .75rem; margin-left: 8px; }
+.collection-meta time { color: var(--muted); font-size: .75rem; white-space: nowrap; }
 .collection-total { display: flex; align-items: center; margin-top: 4px; color: var(--fg-2); }
 .collection-total strong {
   font: 700 clamp(2rem, 3vw, 2.625rem)/1.15 Manrope,var(--sans);
@@ -634,9 +656,7 @@ dd,.what,.row,.proj p,.detail .dsec {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-left: 16px;
-  padding-left: 16px;
-  border-left: 1px solid var(--line-2);
+  padding-left: 3px;
   font: 600 .875rem/1.3 var(--sans);
   color: var(--mint);
 }

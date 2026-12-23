@@ -404,8 +404,18 @@
           <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
           ${p.slug === "sefirot" ? `<div class="collection-stats">
-            <div class="collection-meta">${lang === "ko" ? "누적 저장 기록" : "Records stored"} <time datetime="2026-12-23">${lang === "ko" ? "2026.12.23 기준" : "As of Dec 23, 2026"}</time></div>
-            <div class="collection-total"><strong>2,715</strong>${lang === "ko" ? "건" : ""}<span class="collection-status">${lang === "ko" ? "데이터 수집 중" : "Collecting data"}</span></div>
+            <div class="collection-metric">
+              ${lang === "ko" ? "통합 데이터" : "Total records"}
+              <div class="collection-total"><strong>2,715</strong>${lang === "ko" ? "건" : ""}</div>
+            </div>
+            <div class="collection-metric">
+              ${lang === "ko" ? "정제된 지식" : "Curated lessons"}
+              <div class="collection-total"><strong>176</strong>${lang === "ko" ? "건" : ""}</div>
+            </div>
+            <div class="collection-meta">
+              <span class="collection-status">${lang === "ko" ? "데이터 수집 및 정제 중" : "Collecting and refining data"}</span>
+              <time datetime="2026-12-23">${lang === "ko" ? "2026.12.23 기준" : "As of Dec 23, 2026"}</time>
+            </div>
           </div>` : ""}
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
         </a>`
