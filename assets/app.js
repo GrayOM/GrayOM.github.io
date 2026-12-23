@@ -134,28 +134,38 @@
   }
 
   function sefirotMap(projects) {
-    // Trace roots in the original 1672 × 941 artwork. Keep links in the same coordinate space.
+    // Trace roots in the original 1671 × 941 artwork. Keep links in the same coordinate space.
     const stars = [
-      ["oss-lab", 245, 837, "M246 793 C277 704 338 756 436 693 S583 687 681 644 Q800 606 836 421"],
-      ["valefor", 560, 848, "M560 811 C553 725 540 742 657 693 S781 665 815 568 Q850 511 836 421"],
-      ["mobile", 838, 855, "M838 820 C878 718 788 742 838 672 S872 528 836 421"],
-      ["cs-finder", 1124, 851, "M1124 812 C1120 775 1180 717 1062 687 S929 667 898 583 Q843 510 836 421"],
-      ["leviathan", 1426, 838, "M1425 797 C1405 704 1356 756 1252 688 S1149 684 998 632 Q890 577 836 421"]
+      ["oss-lab", 164, 842, "M164 797 C170 710 275 735 366 710 S464 637 541 658 S652 629 710 592 Q814 530 836 421"],
+      ["valefor", 434, 846, "M434 805 C432 716 522 742 631 689 S755 650 782 602 Q850 510 836 421"],
+      ["mobile", 700, 850, "M700 805 C684 722 719 731 808 678 S875 530 836 421"],
+      ["cs-finder", 963, 846, "M963 802 C987 704 892 751 881 646 Q843 510 836 421"],
+      ["belial", 1236, 834, "M1236 776 C1226 693 1112 737 993 666 S932 525 836 421"],
+      ["leviathan", 1499, 840, "M1499 795 C1490 701 1391 738 1300 679 S1188 679 1111 670 Q962 660 836 421"]
     ];
     const title = lang === "ko" ? "세계수의 별자리에서 프로젝트 열기" : "Explore projects through the World Tree";
+    const belial = lang === "ko" ? "벨리알" : "Belial";
+    const api = lang === "ko" ? "API 진단" : "API security assessment";
     const links = stars.map(([slug, x, y, path]) => {
       const project = projects.find((item) => item.slug === slug);
-      if (!project) return "";
-      return `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${esc(t(project.name))}"
-        style="left:${100 * x / 1672}%;top:${100 * y / 941}%">
-        <span class="tree-name">${esc(t(project.name))}</span>
-      </a>
-      <svg class="tree-path" viewBox="0 0 1672 941" aria-hidden="true"><path d="${path}"/></svg>`;
+      if (!project && slug !== "belial") return "";
+      const name = project ? esc(t(project.name)) : belial;
+      const label = `<span class="tree-name">${name}</span>`;
+      const pos = `left:${100 * x / 1671}%;top:${100 * y / 941}%`;
+      const control = project
+        ? `<a class="tree-star" href="${pageUrl(slug)}" aria-label="${name}" style="${pos}">${label}</a>`
+        : `<button class="tree-star" type="button" popovertarget="belial-info" aria-label="${name} · ${api}" style="${pos}">${label}</button>`;
+      return `${control}
+      <svg class="tree-path" viewBox="0 0 1671 941" aria-hidden="true"><path d="${path}"/></svg>`;
     }).join("");
     return `<nav class="sefirot-map" aria-label="${title}">
-      <img src="assets/sefirot.webp" width="1672" height="941" alt="">
+      <img src="assets/sefirot.webp?v=40" width="1671" height="941" alt="">
       <span class="tree-core" aria-hidden="true"></span>
       ${links}
+      <div id="belial-info" popover>
+        <button type="button" popovertarget="belial-info" popovertargetaction="hide" aria-label="${lang === 'ko' ? '닫기' : 'Close'}">×</button>
+        <strong>${belial}</strong><p>${api}</p>
+      </div>
     </nav>`;
   }
 

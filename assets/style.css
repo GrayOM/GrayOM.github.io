@@ -809,6 +809,13 @@ footer {
   width: 15%; height: 17%; min-height: 44px; z-index: 1;
   display: grid; place-items: center; border-radius: 12px;
 }
+#belial-info {
+  margin: auto; padding: 28px 52px; border: 1px solid #ffda9d66; border-radius: 14px;
+  background: #061424; color: #ffe2ac; text-align: center; font-size: 1.25rem;
+}
+#belial-info::backdrop { background: #02081299; }
+#belial-info p { color: #d7e3ef; margin: 6px 0 0; font-size: 1rem; }
+#belial-info button { position: absolute; top: 0; right: 0; width: 40px; height: 40px; }
 .tree-star::before {
   content: ""; position: absolute; inset: 0; border-radius: 50%;
   background: radial-gradient(closest-side, #ffd79052, transparent);
@@ -827,9 +834,9 @@ footer {
 @media (hover: none), (max-width: 700px) {
   .sefirot-map { margin-bottom: 42px; }
   .tree-name {
-    top: 100%; bottom: auto; transform: none; opacity: 1; pointer-events: auto; padding: 4px 0;
+    top: 100%; bottom: auto; transform: none; white-space: nowrap; opacity: 1; pointer-events: auto; padding: 4px 0;
     border: none; background: transparent; color: var(--fg-2);
-    font: 500 clamp(10px, 2.6vw, 13px) var(--sans);
+    font: 500 clamp(9px, 2.6vw, 13px) var(--sans);
   }
   .tree-star:is(:focus-visible, :active) .tree-name { color: #ffe2ac; }
 }
