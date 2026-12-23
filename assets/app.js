@@ -395,9 +395,13 @@
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
           ${p.slug === "sefirot" ? collectionFlow() : projectHint(p.slug)}
-          <div class="num">${String(k + 1).padStart(2, "0")}${p.slug === "sefirot" ? `<span class="collection-status">${lang === "ko" ? "하위 프로젝트 데이터 수집 중" : "Collecting data from sub-projects"}</span>` : ""}</div>
+          <div class="num">${String(k + 1).padStart(2, "0")}</div>
           <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
+          ${p.slug === "sefirot" ? `<div class="collection-stats">
+            <div class="collection-meta">${lang === "ko" ? "누적 저장 기록" : "Records stored"} <time datetime="2026-12-23">${lang === "ko" ? "2026.12.23 기준" : "As of Dec 23, 2026"}</time></div>
+            <div class="collection-total"><strong>2,715</strong>${lang === "ko" ? "건" : ""}<span class="collection-status">${lang === "ko" ? "데이터 수집 중" : "Collecting data"}</span></div>
+          </div>` : ""}
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
         </a>`
       )

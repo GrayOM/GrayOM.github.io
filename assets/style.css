@@ -613,6 +613,23 @@ dd,.what,.row,.proj p,.detail .dsec {
   stroke-dasharray: 4 100;
   filter: drop-shadow(0 0 4px #64efce);
 }
+.collection-stats { margin: 6px 0; }
+.collection-meta {
+  color: var(--fg-2);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.collection-meta time { color: var(--muted); font-size: .75rem; margin-left: 8px; }
+.collection-total { display: flex; align-items: center; margin-top: 4px; color: var(--fg-2); }
+.collection-total strong {
+  font: 700 clamp(2rem, 3vw, 2.625rem)/1.15 Manrope,var(--sans);
+  color: var(--fg);
+  letter-spacing: -.035em;
+  margin-right: 5px;
+}
+@media (min-width: 761px) {
+  .proj.lead-tree { padding: 22px 0; gap: 8px; }
+}
 .collection-status {
   display: inline-flex;
   align-items: center;
