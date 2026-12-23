@@ -292,9 +292,19 @@
     </section>`;
 
     // ── research
-    const feat = [...items, ...(d.bounties || [])].filter((f) => f.featured).sort((a, b) => (a.featured.order ?? 99) - (b.featured.order ?? 99));
-    const featHtml = feat.length
-      ? `<div class="feat">${feat
+    // A pending assignment can lead the shortlist without becoming a published credit.
+    const lead = pendingCves.find((entry) => entry.source === "Patchstack" && entry.count > 0);
+    const assignmentLabel = (count) => lang === "ko" ? `CVE 번호 ${count}건 배정` : `${count} CVE ID${count === 1 ? "" : "s"} assigned`;
+    const leadHtml = lead ? `<article class="card">
+      <div class="top"><span class="id">${esc(lead.source)}</span></div>
+      <div class="target">${esc(assignmentLabel(lead.count))}<span class="badge">${esc(ui.stats.pending)}</span></div>
+    </article>` : "";
+    const feat = [...items, ...(d.bounties || [])]
+      .filter((f) => f.featured)
+      .sort((a, b) => (a.featured.order ?? 99) - (b.featured.order ?? 99))
+      .slice(0, lead ? 2 : 3);
+    const featHtml = lead || feat.length
+      ? `<div class="feat">${leadHtml}${feat
           .map(
             (f) => `<article class="card">
               <div class="top">${ext(f.url, `${esc(f.id)} <span aria-hidden="true">↗</span>`)}${badges(f)}</div>
@@ -345,7 +355,7 @@
     const bountyHtml = (d.bounties || []).length ? `<div class="group">${d.bounties.map(row).join("")}</div>` : "";
     const pendingGroup = assigned ? `<div class="group"><h3>${esc(ui.stats.pending)}</h3>
       ${pendingCves.map(({ source, count }) => {
-        const label = lang === "ko" ? `CVE 번호 ${count}건 배정` : `${count} CVE ID${count === 1 ? "" : "s"} assigned`;
+        const label = assignmentLabel(count);
         return `<div class="row"><div class="id">${esc(source)}</div><div class="repo">${esc(label)}</div></div>`;
       }).join("")}</div>` : "";
     const table = `<div class="sub">${r.stars_asof ? `<span class="asof">${starIcon}${esc(ui.starsAsOf(r.stars_asof))}</span>` : ""}</div><div class="groups">${(r.groups || [])
