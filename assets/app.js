@@ -406,15 +406,15 @@
           ${p.slug === "sefirot" ? `<div class="collection-stats">
             <div class="collection-metric">
               ${lang === "ko" ? "통합 데이터" : "Total records"}
-              <div class="collection-total"><strong>2,715</strong>${lang === "ko" ? "건" : ""}</div>
+              <div class="collection-total"><strong>4,128</strong>${lang === "ko" ? "건" : ""}</div>
             </div>
             <div class="collection-metric">
               ${lang === "ko" ? "정제된 지식" : "Curated lessons"}
-              <div class="collection-total"><strong>176</strong>${lang === "ko" ? "건" : ""}</div>
+              <div class="collection-total"><strong>382</strong>${lang === "ko" ? "건" : ""}</div>
             </div>
             <div class="collection-meta">
               <span class="collection-status">${lang === "ko" ? "데이터 수집 및 정제 중" : "Collecting and refining data"}</span>
-              <time datetime="2026-12-23">${lang === "ko" ? "2026.12.23 기준" : "As of Dec 23, 2026"}</time>
+              <time datetime="2026-12-28">${lang === "ko" ? "2026.12.28 기준" : "As of Dec 28, 2026"}</time>
             </div>
           </div>` : ""}
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
