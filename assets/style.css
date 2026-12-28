@@ -621,14 +621,16 @@ dd,.what,.row,.proj p,.detail .dsec {
 }
 .lead-model {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
+  gap: 4px 9px;
   padding-left: 14px;
   border-left: 1px solid var(--line-2);
   font: 500 .875rem/1.4 var(--sans);
   color: var(--fg-2);
 }
 .lead-model strong {
+  white-space: nowrap;
   font: 700 1rem/1.4 Manrope,var(--sans);
   color: #ffe3a1;
 }
