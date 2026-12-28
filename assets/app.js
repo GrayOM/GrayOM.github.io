@@ -91,7 +91,26 @@
     blog: ICON('<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>'),
   };
 
-  // GitHub stars of the target repository, recorded in the data with a date (research.stars_asof).
+  function applyMetrics(d, metrics) {
+    if (!metrics) return;
+    const entries = [...d.research.groups.flatMap(g => g.items || []), ...(d.bounties || [])];
+    for (const f of entries) {
+      if (metrics.stars?.[f.target]) f.stars = metrics.stars[f.target];
+      const plugin = metrics.wordpress?.[f.pluginSlug];
+      if (plugin?.activeInstalls) {
+        f.activeInstalls = plugin.activeInstalls;
+        f.installsAsOf = plugin.date;
+      }
+    }
+    if (metrics.starsAsOf) d.research.stars_asof = metrics.starsAsOf;
+    d.sefirot = metrics.sefirot;
+  }
+  function snapshotDate(date) {
+    return lang === "ko" ? date.replaceAll("-", ".") + " 기준"
+      : "As of " + new Date(date + "T00:00:00Z").toLocaleDateString("en-US", {
+          month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+        });
+  }
   const starIcon = ICON(`
     <path fill="#ffc658" d="M11 2.4a1.12 1.12 0 0 1 2 0l2.86 5.85 6.45.94a1.12 1.12 0 0 1 .62 1.91l-4.67 4.53 1.1 6.41a1.1 1.1 0 0 1-1.61 1.16L12 20.17 6.25 23.2a1.1 1.1 0 0 1-1.61-1.16l1.1-6.41-4.67-4.53a1.12 1.12 0 0 1 .62-1.91l6.45-.94Z"/>
     <path fill="#ffebad" d="M12 2.9V13L2 10.2l6.9-1Z"/>
@@ -396,6 +415,7 @@
       : table;
 
     // ── projects
+    const treeStats = d.sefirot || { date: "2026-12-28", total: 4183, lessons: 390 };
     const projHtml = `<div class="grid">${projects
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
@@ -406,15 +426,15 @@
           ${p.slug === "sefirot" ? `<div class="collection-stats">
             <div class="collection-metric">
               ${lang === "ko" ? "통합 데이터" : "Total records"}
-              <div class="collection-total"><strong>4,128</strong>${lang === "ko" ? "건" : ""}</div>
+              <div class="collection-total"><strong>${esc(treeStats.total.toLocaleString("en-US"))}</strong>${lang === "ko" ? "건" : ""}</div>
             </div>
             <div class="collection-metric">
               ${lang === "ko" ? "정제된 지식" : "Curated lessons"}
-              <div class="collection-total"><strong>382</strong>${lang === "ko" ? "건" : ""}</div>
+              <div class="collection-total"><strong>${esc(treeStats.lessons.toLocaleString("en-US"))}</strong>${lang === "ko" ? "건" : ""}</div>
             </div>
             <div class="collection-meta">
               <span class="collection-status">${lang === "ko" ? "데이터 수집 및 정제 중" : "Collecting and refining data"}</span>
-              <time datetime="2026-12-28">${lang === "ko" ? "2026.12.28 기준" : "As of Dec 28, 2026"}</time>
+              <time datetime="${esc(treeStats.date)}">${esc(snapshotDate(treeStats.date))}</time>
             </div>
           </div>` : ""}
           ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
@@ -803,10 +823,12 @@
   Promise.all([
     loadJSON("data/profile.json"),
     loadJSON("data/disclosures.json").catch(() => []),
+    loadJSON("data/metrics.json").catch(() => null),
   ])
-    .then(([profile, disclosures]) => {
+    .then(([profile, disclosures, metrics]) => {
       data = profile;
       data.research.groups.unshift(...disclosures);
+      applyMetrics(data, metrics);
       render();
       // Arriving with #section in the URL: land there once content exists.
       if (location.hash) {
