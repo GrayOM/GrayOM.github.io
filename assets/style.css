@@ -613,6 +613,25 @@ dd,.what,.row,.proj p,.detail .dsec {
   stroke-dasharray: 4 100;
   filter: drop-shadow(0 0 4px #64efce);
 }
+.lead-tree .num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lead-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line-2);
+  font: 500 .875rem/1.4 var(--sans);
+  color: var(--fg-2);
+}
+.lead-model strong {
+  font: 700 1rem/1.4 Manrope,var(--sans);
+  color: #ffe3a1;
+}
 .collection-stats {
   --spacing: clamp(12px, 2vw, 28px);
   display: grid;

@@ -400,7 +400,7 @@
       .map(
         (p, k) => `<a class="card proj${p.slug === "sefirot" ? " lead-tree" : ""}" href="${pageUrl(p.slug)}">
           ${p.slug === "sefirot" ? collectionFlow() : projectHint(p.slug)}
-          <div class="num">${String(k + 1).padStart(2, "0")}</div>
+          <div class="num">${String(k + 1).padStart(2, "0")}${p.slug === "sefirot" ? `<span class="lead-model">${lang === "ko" ? "최상위 모델" : "Lead model"} <strong>Mythos 5.2</strong></span>` : ""}</div>
           <div class="h"><span>${esc(t(p.name))}</span><span class="arr" aria-hidden="true">→</span></div>
           <p>${esc(t(p.summary))}</p>
           ${p.slug === "sefirot" ? `<div class="collection-stats">
