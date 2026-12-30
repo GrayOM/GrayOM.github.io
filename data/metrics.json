@@ -1,12 +1,12 @@
 {
   "sefirot": {
-    "date": "2026-12-30",
-    "total": 4468,
-    "lessons": 408
+    "date": "2026-12-31",
+    "total": 4907,
+    "lessons": 416
   },
   "wordpress": {
     "easy-digital-downloads": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "activeInstalls": "30,000+"
     }
   },
@@ -19,11 +19,11 @@
     "NangoHQ/nango": "13.6k",
     "aptabase/aptabase": "1.9k",
     "ubicloud/ubicloud": "12.5k",
-    "strangerstudios/paid-memberships-pro": "534",
+    "strangerstudios/paid-memberships-pro": "535",
     "Countly/countly-server": "5.9k",
     "supertokens/supertokens-core": "15.3k",
     "supertokens/supertokens-node": "330",
     "okou-ai/okou": "1.2k"
   },
-  "starsAsOf": "2026-12-30"
+  "starsAsOf": "2026-12-31"
 }
