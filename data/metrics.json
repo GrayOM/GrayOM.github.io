@@ -22,7 +22,8 @@
     "strangerstudios/paid-memberships-pro": "534",
     "Countly/countly-server": "5.9k",
     "supertokens/supertokens-core": "15.3k",
-    "supertokens/supertokens-node": "330"
+    "supertokens/supertokens-node": "330",
+    "okou-ai/okou": "1.2k"
   },
   "starsAsOf": "2026-12-30"
 }

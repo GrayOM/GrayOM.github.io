@@ -823,11 +823,13 @@
   Promise.all([
     loadJSON("data/profile.json"),
     loadJSON("data/disclosures.json").catch(() => []),
+    loadJSON("data/bounties.json").catch(() => []),
     loadJSON("data/metrics.json").catch(() => null),
   ])
-    .then(([profile, disclosures, metrics]) => {
+    .then(([profile, disclosures, bounties, metrics]) => {
       data = profile;
       data.research.groups.unshift(...disclosures);
+      data.bounties = [...bounties, ...(data.bounties || [])];
       applyMetrics(data, metrics);
       render();
       // Arriving with #section in the URL: land there once content exists.
