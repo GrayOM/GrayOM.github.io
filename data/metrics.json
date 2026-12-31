@@ -1,19 +1,19 @@
 {
   "sefirot": {
-    "date": "2026-12-31",
-    "total": 4907,
-    "lessons": 416
+    "date": "2027-01-01",
+    "total": 5440,
+    "lessons": 438
   },
   "wordpress": {
     "easy-digital-downloads": {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "activeInstalls": "30,000+"
     }
   },
   "stars": {
     "frain-dev/convoy": "2.9k",
-    "teableio/teable": "22.1k",
-    "chatwoot/chatwoot": "42.1k",
+    "teableio/teable": "22.2k",
+    "chatwoot/chatwoot": "42.2k",
     "gravitl/netmaker": "11.9k",
     "Swetrix/swetrix": "1.2k",
     "NangoHQ/nango": "13.6k",
@@ -25,5 +25,5 @@
     "supertokens/supertokens-node": "330",
     "okou-ai/okou": "1.2k"
   },
-  "starsAsOf": "2026-12-31"
+  "starsAsOf": "2027-01-01"
 }
