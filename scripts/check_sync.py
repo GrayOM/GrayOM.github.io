@@ -27,8 +27,10 @@ def gh(path):
 
 
 def site_stats(d):
-    items = [x for g in d["research"]["groups"] for x in g["items"]]
-    bounties = d.get("bounties", [])
+    # The page also merges these two files (assets/app.js), so they count too.
+    extra = {n: json.loads((ROOT / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("disclosures", "bounties")}
+    items = [x for g in extra["disclosures"] + d["research"]["groups"] for x in g["items"]]
+    bounties = extra["bounties"] + d.get("bounties", [])
     return {
         "Published_CVEs": sum(1 for x in items + bounties if x["id"].startswith("CVE-")),
         "Credited_findings": len(items),

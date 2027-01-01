@@ -1,11 +1,22 @@
 [
   {
-    "id": "Okou",
+    "id": "GHSA-4j55-7j74-hj49",
     "target": "okou-ai/okou",
-    "url": "https://github.com/okou-ai/okou",
+    "url": "https://github.com/okou-ai/okou/security/advisories/GHSA-4j55-7j74-hj49",
+    "severity": "High",
     "summary": {
-      "ko": "취약점 제보로 보상받음. 상세 내용은 비공개",
-      "en": "Reward received for reporting security issues. Details withheld."
+      "ko": "Microsoft Teams 첨부파일을 내려받을 때 봇 액세스 토큰이 엉뚱한 주소로 전송될 수 있음 · 3.121.0에서 수정",
+      "en": "Downloading a Microsoft Teams attachment could send the bot access token to an unintended host · Fixed in 3.121.0"
+    }
+  },
+  {
+    "id": "GHSA-8ch9-22mv-wgp8",
+    "target": "okou-ai/okou",
+    "url": "https://github.com/okou-ai/okou/security/advisories/GHSA-8ch9-22mv-wgp8",
+    "severity": "High",
+    "summary": {
+      "ko": "워크스페이스에서 나간 사람이 SMS·iMessage·WhatsApp 연결로 계속 접근할 수 있음 · 3.122.0에서 수정",
+      "en": "Former workspace members could keep access through SMS, iMessage or WhatsApp · Fixed in 3.122.0"
     }
   }
 ]

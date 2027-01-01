@@ -1529,6 +1529,28 @@
       }
     },
     {
+      "id": "CVE-2026-123801",
+      "target": "supertokens/supertokens-core",
+      "summary": {
+        "en": "The SAML callback accepted the same login response again, and each replay issued a new authorization code",
+        "ko": "SAML 콜백이 이미 쓴 로그인 응답을 다시 받아들여, 재전송할 때마다 새 인가 코드를 발급"
+      },
+      "severity": "High",
+      "cvss": "CVSS 3.1 7.4",
+      "url": "https://github.com/supertokens/supertokens-core/security/advisories/GHSA-3r7x-rhvc-fw28",
+      "writeup": "",
+      "stars": "15.3k",
+      "refs": [
+        {
+          "label": {
+            "en": "CVE record",
+            "ko": "CVE 레코드"
+          },
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-123801"
+        }
+      ]
+    },
+    {
       "id": "GHSA-8q27-96vx-r652",
       "target": "supertokens/supertokens-core",
       "summary": {
