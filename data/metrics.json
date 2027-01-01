@@ -1,12 +1,12 @@
 {
   "sefirot": {
-    "date": "2027-01-01",
-    "total": 5522,
-    "lessons": 452
+    "date": "2027-01-02",
+    "total": 6065,
+    "lessons": 513
   },
   "wordpress": {
     "easy-digital-downloads": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "activeInstalls": "30,000+"
     }
   },
@@ -25,5 +25,5 @@
     "supertokens/supertokens-node": "330",
     "okou-ai/okou": "1.2k"
   },
-  "starsAsOf": "2027-01-01"
+  "starsAsOf": "2027-01-02"
 }
